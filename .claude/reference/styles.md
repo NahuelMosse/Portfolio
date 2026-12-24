@@ -144,7 +144,7 @@ An optional catalogue of dialects, to recognise a page by and to borrow from; a 
 - Fits: raw, collected, cultural feeling. Avoid: technical product; essential text over noise.
 - Live: sitabellan.com (2000s cutout/GIF).
 ### 26. Kinetic typography
-- Rules: moving text on a stable stage; one whole legible phrase per beat; stagger 30-50 ms/character (fluid) or >=100 ms (dramatic); 2-3 elements per page; animate only transform/opacity; complete static state for reduced motion; no flashes over 3 Hz.
+- Rules: moving text on a stable stage; one whole legible phrase per beat; stagger 30-50 ms/character (fluid) or >=100 ms (dramatic); 2-3 elements per page; animate as `reference/performance.md` says; complete static state for reduced motion; no flashes over 3 Hz.
 - Type: subset variable fonts (Anybody, Roboto Flex, Recursive, Unbounded); GSAP SplitText (correct aria) or IntersectionObserver.
 - Fits: rhythmic, announcing feeling. Avoid: reading content, slow phones.
 - Live: activetheory.net, resn.co.nz.

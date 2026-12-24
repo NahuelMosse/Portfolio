@@ -25,6 +25,8 @@ transcription will believe they have everything.*
 business person is worth more literal than paraphrased: the ambiguity of the original is
 information, and if you smooth it out, nobody can find it.
 
+**Structure, not personal values.** An attached artifact (a spreadsheet, a form) is transcribed by its structure: sheets, columns, types, what each part seems to be for. Personal data in it (names, amounts, paths with a user name) is described by shape, never copied; mention in your report which parts you left out. For each part of an existing artifact, list what is unclear (what it is for, whether it is still used, what a value means) so the main thread asks once.
+
 **Do not decide anything.** If something in the requirement seems contradictory or incomplete, you
 transcribe it anyway and mention it in your report. Resolving it is the main thread's.
 

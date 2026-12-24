@@ -6,7 +6,7 @@ the pointer, the borders that live, the figures that slide, the dialogs that mor
 A card writes a component only when nothing here covers it, and then it enters the project's set
 with its gallery entry and its tests (definition of done, below).
 
-The plan and the gate hold it. The task that builds a screen names in `reuses:` where its pieces
+The plan and the gate hold it. The task that builds a screen names where its pieces
 come from: registry items (`@shadcn/table`, `@coss/dialog`, `@magicui/number-ticker`) or
 `components/ui/` files in a repo with shadcn; `design/components/` (and `record.html` for a dense
 record) without React. The gate fails a screen whose markup writes a native button, field, select,

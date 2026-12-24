@@ -3,7 +3,7 @@
 Fourteen rules measured on nine award-level sites. Each is a pattern with numbers, how to check it and the tool that measures it.
 Evidence strength of each rule: `***` three or more concordant sources with at least one measured study (law); `**` awarded practice or several experts, no study (follow it);
 `*` one source or only our own measurement (taste: a difference to weigh, never a failure by itself).
-`node .claude/tools/design-round.mjs <url> --out <dir> --gpu` measures rules 1 to 5 and the load of rule 6 in one call; the rest are read from
+`.claude/kit design-round <url> --out <dir> --gpu` measures rules 1 to 5 and the load of rule 6 in one call; the rest are read from
 the captures or from `motion-audit.mjs <url> --measure` (`report.json`). A rule that is out of range is a difference to correct, not a taste.
 
 ## Typography and surface

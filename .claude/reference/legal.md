@@ -7,7 +7,7 @@ secondary sources and is confirmed against the official text before it becomes a
 
 ## 1. Code from others
 
-Licences of dependencies and of copied code are `dependencies.md` §3 (LIC): allowed, review and blocked lists, the
+Licences of dependencies and of copied code are `operations.md` (Dependencies, licenses and versions: LIC): allowed, review and blocked lists, the
 `THIRD_PARTY_NOTICES.md` generated, never written by hand.
 
 - **LEG-01** — Code copied from another repo or answer carries, beside the copy, its licence text (a `LICENSE` in the ported
@@ -36,7 +36,8 @@ Sources and credits are `assets.md` (`CREDITS.md`, one line per file: source URL
 - **LEG-06** — A third-party logo appears only for what the product really has (a payment, a login, an integration), under
   that brand's guidelines; never as a client, partner or press it does not have.
 
-`node .claude/tools/legal-check.mjs [root]` reports LEG-04, LEG-05 and the trackers of LEG-08.
+The gate's `legal` check holds what the card added to LEG-05 and LEG-04 and notes the trackers of LEG-08;
+`.claude/kit legal-check [root]` reports the same over the whole repo.
 
 ## 3. Privacy and cookies
 
@@ -81,7 +82,7 @@ contractors. The automatic checks (axe) cover part of WCAG; the rest is reviewed
 
 ## 7. Security with legal weight
 
-Secrets never in the repo (`gate-checks.mjs` reports credentials in the source; `gitleaks` in CI where the repo has it), and
+Secrets never in the repo (`kit gate-checks` reports credentials in the source; `gitleaks` in CI where the repo has it), and
 known vulnerabilities audited (`npm audit`, `osv-scanner`). The EU Cyber Resilience Act asks a product with digital elements
 sold in the EU to report actively exploited vulnerabilities from 2026-09-11 and to meet its full duties from 2027-12-11 *(secondary)*;
 whether a client's product falls under it is **[lawyer]**.

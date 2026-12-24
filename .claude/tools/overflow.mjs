@@ -3,19 +3,25 @@
 // Run from the root of the repo of the card; Playwright is found there or at KIT_PLAYWRIGHT_ROOT.
 //
 // Whether any text overflows its box, measured in the browser: every text element —inside the
-// `--only` selectors, or the whole page— at 320, 390 and 1280 px wide, first with the real text and
+// `--only` selectors, or the whole page— at 320, 390, 768, 1280, 1440 and 1920 px wide, first with the real text and
 // then with pseudo-localized text (accents, and the text lengthened by the `--pseudo` factor, 1.4 by
 // default: translations are longer than the language the screen was drawn in). A finding is an
 // element whose content is wider or taller than its box with no scroll declared, text clipped with
-// no intentional ellipsis, or a page that scrolls sideways.
-// With main's version running beside the card's (APP_BASE_URL, app.mjs up --base), the same page is measured there too: a finding
+// no intentional ellipsis, or a page that scrolls sideways. Text for screen readers only (a 1 px box that clips) is
+// not a finding, and neither is anything under `data-overflow-ok` (a marquee, a masked reveal: clipped on purpose).
+// With main's version running beside the card's (APP_BASE_URL, kit app up --base), the same page is measured there too: a finding
 // main's version shows at the same width and mode, on the same element, is main's debt, listed as info. Without it, all count.
+// DOM text that sits over what a <canvas> paints is a finding too (design-checks.mjs `measureTextOverCanvas`); a canvas whose pixels cannot be
+// read (WebGL, tainted) is printed as «could not run», never counted as 0 overlaps.
 // Exits 0 if nothing of the card's overflows, 1 with one line per finding, 2 if it could not run.
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { closeBrowser, trackBrowser } from './browser-lock.mjs';
+import { measureTextOverCanvas } from './design-checks.mjs';
+import { pageFn } from './page-fn.mjs';
 
-export const WIDTHS = [320, 390, 1280];
+export const WIDTHS = [320, 390, 768, 1280, 1440, 1920];
 
 // Accented, and longer by `factor`: the extra characters repeat the start of the word, so the text
 // still wraps at the same places a longer real word would.
@@ -37,69 +43,15 @@ const playwright = () => {
   return null;
 };
 
-// Runs in the page: what overflows among the text elements of `roots`.
-const measure = ({ selectors }) => {
-  const roots = selectors.length ? selectors.flatMap((s) => [...document.querySelectorAll(s)]) : [document.body];
-  const seen = new Set();
-  const found = [];
-  // Every class but the variants (`hover:…`, `w-[3px]`, `w-1/2`): the gate looks for the one that names the element.
-  const name = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter((c) => c && !/[:[\]/!]/.test(c)).slice(0, 6).map((c) => `.${c}`).join('') : ''}`;
-  const hasText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-  // A box that does not clip spills whole lines onto what follows it; less than half a line is the ink of
-  // a display face set with a line-height under 1, which overlaps nothing.
-  const spill = (cs) => (Number.parseFloat(cs.lineHeight) || Number.parseFloat(cs.fontSize) * 1.2) / 2;
-  for (const root of roots) {
-    for (const el of [root, ...root.querySelectorAll('*')]) {
-      if (seen.has(el)) continue;
-      const cs = getComputedStyle(el);
-      const scrollsX = /auto|scroll/.test(cs.overflowX);
-      const scrollsY = /auto|scroll/.test(cs.overflowY);
-      const clips = /hidden|clip/.test(cs.overflowX) || /hidden|clip/.test(cs.overflowY);
-      // A box that clips is measured whichever node holds the text (a span inside a button): its own
-      // scroll size includes what its children push out.
-      const clipsText = (clips || cs.textOverflow === 'ellipsis') && el.textContent.trim();
-      if (!hasText(el) && !clipsText) continue;
-      seen.add(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-      const ellipsis = cs.textOverflow === 'ellipsis' || /-webkit-line-clamp|line-clamp/.test(el.getAttribute('style') ?? '') || cs.getPropertyValue('-webkit-line-clamp') !== 'none' && cs.getPropertyValue('-webkit-line-clamp') !== '';
-      // The text before pseudo-localizing it, so the label names what the source code says.
-      const own = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())?.textContent ?? el.textContent;
-      const label = `${name(el)} “${(el.dataset.kitText ?? own).replace(/\s+/g, ' ').trim().slice(0, 30)}”`;
-      if (el.scrollWidth > el.clientWidth + 1 && !scrollsX) {
-        found.push(`${label}: scrollWidth ${el.scrollWidth} > clientWidth ${el.clientWidth}${clips && !ellipsis ? ' (text cut off, no ellipsis)' : ''}`);
-      } else if (el.scrollHeight > el.clientHeight + 1 && !scrollsY && (clips || el.scrollHeight - el.clientHeight >= spill(cs))) {
-        found.push(`${label}: scrollHeight ${el.scrollHeight} > clientHeight ${el.clientHeight}${clips && !ellipsis ? ' (text cut off, no ellipsis)' : ''}`);
-      }
-    }
-  }
-  const doc = document.documentElement;
-  if (doc.scrollWidth > doc.clientWidth + 1) found.push(`page: scrolls sideways (${doc.scrollWidth} > ${doc.clientWidth})`);
-  return found;
-};
+const measure = pageFn('overflow-measure');
 
-// Runs in the page: lengthens the text nodes inside the roots.
-const lengthen = ({ selectors, factor, source }) => {
-  const make = new Function(`return ${source}`)();
-  const roots = selectors.length ? selectors.flatMap((s) => [...document.querySelectorAll(s)]) : [document.body];
-  for (const root of roots) {
-    // The first text inside each element, as one piece of the source holds it (a whole textContent glues siblings together).
-    for (const el of [root, ...root.querySelectorAll('*')]) {
-      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) });
-      const first = w.nextNode();
-      if (first) el.dataset.kitText ??= first.textContent.replace(/\s+/g, ' ').trim().slice(0, 30);
-    }
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      if (n.parentElement && /^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) continue;
-      if (n.textContent.trim()) n.textContent = make(n.textContent, factor);
-    }
-  }
-};
+const lengthen = pageFn('lengthen-text');
 
 // The element a finding names: what precedes its `: ` measure (`button.btn “Enviar”`); `page: …` names none.
 export const elementOf = (finding) => finding.match(/^(.*?”)/)?.[1] ?? '';
-// Every finding at every width and mode, as `<width> px · <mode> · <finding>`.
-const measureAll = async (browser, url, selectors, factor) => {
+// Every finding at every width and mode, as `<width> px · <mode> · <finding>`. DOM text over what a canvas paints is a finding too (real text
+// only); a canvas whose pixels cannot be read goes to `unread`, as `<width> px · <canvas> · <reason>`.
+const measureAll = async (browser, url, selectors, factor, unread = new Set()) => {
   const found = [];
   for (const width of WIDTHS) {
     for (const mode of ['real text', 'pseudo-localized']) {
@@ -111,6 +63,11 @@ const measureAll = async (browser, url, selectors, factor) => {
         await page.waitForTimeout(400);
         if (mode !== 'real text') await page.evaluate(lengthen, { selectors, factor, source: pseudo.toString() });
         for (const x of await page.evaluate(measure, { selectors })) found.push(`${width} px · ${mode} · ${x}`);
+        if (mode === 'real text') {
+          const over = await page.evaluate(measureTextOverCanvas);
+          for (const o of over.overlaps) found.push(`${width} px · ${mode} · ${o.canvas} paints under “${o.text}”`);
+          for (const o of over.unread) unread.add(`${width} px · ${o.canvas} · ${o.reason}`);
+        }
       } finally { await page.close(); }
     }
   }
@@ -124,25 +81,27 @@ const keyOf = (finding) => { const [width, mode, rest] = finding.split(' · '); 
 export const check = async (url, { selectors = [], factor = 1.4, base = null } = {}) => {
   const pw = playwright();
   if (!pw) return { error: 'Playwright is not installed in this repo: `npm i -D playwright` and `npx playwright install chromium`.' };
-  const browser = await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch());
+  const browser = trackBrowser(await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch()), { tool: 'overflow' });
   try {
-    const found = await measureAll(browser, url, selectors, factor);
-    if (!base) return { problems: found, inherited: [] };
+    const unread = new Set();
+    const found = await measureAll(browser, url, selectors, factor, unread);
+    const unreadList = [...unread];
+    if (!base) return { problems: found, inherited: [], unread: unreadList };
     let mains;
     let baseFrom = null;
     try { mains = await measureAll(browser, base, selectors, factor); } catch (e) {
       const home = new URL('/', base).href;
-      if (home === base) return { problems: found, inherited: [], baseError: e.message };
-      try { mains = await measureAll(browser, home, selectors, factor); baseFrom = home; } catch { return { problems: found, inherited: [], baseError: e.message }; }
+      if (home === base) return { problems: found, inherited: [], unread: unreadList, baseError: e.message };
+      try { mains = await measureAll(browser, home, selectors, factor); baseFrom = home; } catch { return { problems: found, inherited: [], unread: unreadList, baseError: e.message }; }
     }
     const left = new Map();
     for (const k of mains.map(keyOf)) left.set(k, (left.get(k) ?? 0) + 1);
     const problems = [];
     const inherited = [];
     for (const x of found) { const k = keyOf(x); const n = left.get(k) ?? 0; if (n) left.set(k, n - 1); (n ? inherited : problems).push(x); }
-    return { problems, inherited, baseFrom };
+    return { problems, inherited, unread: unreadList, baseFrom };
   } finally {
-    await browser.close();
+    await closeBrowser(browser);
   }
 };
 
@@ -170,6 +129,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (r.error) { console.error(r.error); process.exit(2); }
   if (r.baseError) console.log(`main's version could not be measured, every finding counts for the card: ${r.baseError.split('\n')[0]}`);
   const info = () => { if (r.inherited.length) { console.log(`info: ${r.inherited.length} main's version shows too${r.baseFrom ? ' on its home (the page is new)' : ''}, not the card's:`); for (const p of r.inherited.slice(0, 10)) console.log(`- ${p}`); } };
+  if (r.unread.length) console.log(`could not run: the pixels of ${r.unread.length} canvas area(s) under text cannot be read, so text over them is not tested:\n${r.unread.slice(0, 10).map((u) => `- ${u}`).join('\n')}`);
   if (!r.problems.length) { console.log(`No text of the card's overflows at ${WIDTHS.join(', ')} px, with real and pseudo-localized text.`); info(); process.exit(0); }
   console.log(`${r.problems.length} to fix:`);
   for (const p of r.problems) console.log(`- ${p}`);

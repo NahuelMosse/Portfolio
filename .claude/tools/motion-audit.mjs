@@ -34,8 +34,10 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { closeBrowser, trackBrowser } from './browser-lock.mjs';
 import { wallOf, wallMessage } from './bot-wall.mjs';
 import { tracer, analyzeRecording, stagger, continuity, scrollStory, buildRoles, grammar, compare, primaryMove } from './motion-curves.mjs';
+import { pageFn } from './page-fn.mjs';
 
 const USAGE_LINE = 'motion-audit.mjs [<url>] [--only <selector>]… [--cpu 4] [--frames [<selector>]]… [--click <selector>] [--interrupt] [--out <dir>] [--strict] [--json]   (without <url>: APP_URL of the environment)\nmotion-audit.mjs <url> --measure [--kind product] [--scroll-story] [--frames [<selector>]]… [--click <selector>] [--interrupt]';
 const VISIBLE_PROPS = ['transform', 'opacity', 'background-color', 'background-image', 'color', 'box-shadow', 'border-color', 'outline-style', 'outline-width', 'outline-color', 'text-decoration-color', 'filter', 'scale', 'translate'];
@@ -94,10 +96,7 @@ const playwright = () => {
 // The values of a duration list like "0.15s, 200ms" in milliseconds.
 const ms = (list) => String(list).split(',').map((s) => s.trim()).map((s) => (s.endsWith('ms') ? parseFloat(s) : parseFloat(s) * 1000));
 
-const snapshotIn = (handle, props) => handle.evaluate((node, props) => {
-  const cs = getComputedStyle(node);
-  return Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)]));
-}, props);
+const snapshotIn = (handle, props) => handle.evaluate(pageFn('snapshot-styles'), props);
 
 const diff = (a, b) => Object.keys(a).filter((k) => a[k] !== b[k]);
 const shot = async (page, box) => (await page.screenshot({ clip: { x: Math.max(0, box.x - 6), y: Math.max(0, box.y - 6), width: box.width + 12, height: box.height + 12 } })).toString('base64');
@@ -111,36 +110,19 @@ const traceEnd = async (page) => {
 };
 
 // The primary button: a link or button on the first screen, by solid background times area.
-const scoreOf = (handle) => handle.evaluate((n) => {
-  if (!/^(A|BUTTON)$/.test(n.tagName) && n.getAttribute('role') !== 'button') return 0;
-  const r = n.getBoundingClientRect();
-  if (r.top + scrollY >= innerHeight || r.width < 2 || r.height < 2) return 0;
-  const m = getComputedStyle(n).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
-  const alpha = m.length > 3 ? m[3] : 1;
-  return alpha > 0.5 ? Math.round(r.width * r.height) : 0;
-}).catch(() => 0);
+const scoreOf = (handle) => handle.evaluate(pageFn('primary-button-score')).catch(() => 0);
 
 const auditElement = async (page, original, label) => {
   // A visually hidden input (custom checkbox or switch) is felt through its label.
-  const proxy = await original.evaluateHandle((n) => (n.matches('input') && getComputedStyle(n).opacity === '0' ? n.closest('label') ?? n : n));
+  const proxy = await original.evaluateHandle(pageFn('hidden-input-label'));
   const handle = proxy.asElement() ?? original;
-  const selected = await original.evaluate((n) => n.getAttribute('aria-selected') === 'true' || n.getAttribute('aria-checked') === 'true');
+  const selected = await original.evaluate(pageFn('is-selected'));
   const box = await handle.boundingBox();
   if (!box || box.width < 2 || box.height < 2) return null;
-  const transition = await handle.evaluate((node) => {
-    const cs = getComputedStyle(node);
-    return { properties: cs.transitionProperty.split(',').map((s) => s.trim()), durations: cs.transitionDuration, easings: cs.transitionTimingFunction.split(/,(?![^(]*\))/).map((s) => s.trim()) };
-  });
+  const transition = await handle.evaluate(pageFn('transition-of'));
   transition.durations = ms(transition.durations);
   // Inputs, scroll regions made focusable with tabindex and skip links only owe a visible focus.
-  const kind = await handle.evaluate((n) => {
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName) && getComputedStyle(n).opacity !== '0') return 'input';
-    const role = n.getAttribute('role');
-    if ((!role && !/^(A|BUTTON|SUMMARY)$/.test(n.tagName)) || /^(region|group|table|figure|img|document|tabpanel|list|article)$/.test(role ?? '')) return 'focus-only';
-    const cs = getComputedStyle(n);
-    if (cs.opacity === '0' || n.getBoundingClientRect().bottom <= 0 || n.getBoundingClientRect().top >= innerHeight + scrollY + 2000) return 'focus-only';
-    return role ?? n.tagName.toLowerCase();
-  });
+  const kind = await handle.evaluate(pageFn('control-kind'));
   const moments = {};
   const rest = await snapshotIn(handle, VISIBLE_PROPS);
   const cx = box.x + box.width / 2;
@@ -183,7 +165,7 @@ const auditElement = async (page, original, label) => {
   await page.waitForTimeout(300);
   // Focus by keyboard semantics: focus() plus a keydown elsewhere first makes :focus-visible apply.
   // The ring of a hidden input is drawn on the element after it.
-  const ring = await original.evaluateHandle((n) => (n.matches('input') && getComputedStyle(n).opacity === '0' ? n.nextElementSibling ?? n : n));
+  const ring = await original.evaluateHandle(pageFn('hidden-input-ring'));
   const ringEl = ring.asElement() ?? original;
   const before = await snapshotIn(ringEl, VISIBLE_PROPS);
   const beforePx = await shot(page, box);
@@ -198,48 +180,11 @@ const auditElement = async (page, original, label) => {
   return { label, kind, selected, score: await scoreOf(handle), transition, moments };
 };
 
-const describe = (handle, i) => handle.evaluate((n, i) => {
-  const text = (n.getAttribute('aria-label') || n.textContent || n.getAttribute('placeholder') || n.getAttribute('name') || '').trim().replace(/\s+/g, ' ').slice(0, 32);
-  return `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : ''}${text ? ` “${text}”` : ''} [${i}]`;
-}, i);
+const describe = (handle, i) => handle.evaluate(pageFn('describe-element'), i);
 
-const entrances = async (page) => page.evaluate(async () => {
-  // Each heading below the first screen stands for its section: its closest block container.
-  const sections = [...new Set([...document.querySelectorAll('h2, h3')]
-    .map((h) => h.closest('section, article, li, div') ?? h)
-    .filter((c) => c.getBoundingClientRect().top + scrollY > innerHeight))]
-    .filter((c, _, all) => !all.some((o) => o !== c && o.contains(c)));
-  const moved = new Set();
-  const owner = (t) => sections.find((s) => s === t || s.contains(t));
-  const mark = (e) => { const s = owner(e.target); if (s) moved.add(s); };
-  document.addEventListener('animationstart', mark, true);
-  document.addEventListener('transitionstart', mark, true);
-  const mo = new MutationObserver((list) => { for (const m of list) { const s = owner(m.target); if (s && m.attributeName === 'style') moved.add(s); } });
-  mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style'] });
-  for (let y = 0; y < document.documentElement.scrollHeight; y += 160) {
-    window.scrollTo(0, y);
-    await new Promise((r) => setTimeout(r, 90));
-    for (const a of document.getAnimations()) { const s = a.effect?.target && owner(a.effect.target); if (s) moved.add(s); }
-  }
-  await new Promise((r) => setTimeout(r, 600));
-  mo.disconnect();
-  window.scrollTo(0, 0);
-  return sections.slice(0, 30).map((s) => ({ section: (s.querySelector('h2, h3')?.textContent ?? s.tagName).trim().slice(0, 40), animated: moved.has(s) }));
-});
+const entrances = async (page) => page.evaluate(pageFn('scroll-entrances'));
 
-const longFrames = (page) => page.evaluate(() => new Promise((done) => {
-  const frames = [];
-  try {
-    new PerformanceObserver((list) => frames.push(...list.getEntries().map((e) => Math.round(e.duration)))).observe({ type: 'long-animation-frame', buffered: false });
-  } catch { done(null); return; }
-  let y = 0;
-  const step = () => {
-    y += innerHeight / 2;
-    window.scrollTo(0, y);
-    if (y < document.body.scrollHeight) setTimeout(step, 120); else setTimeout(() => { window.scrollTo(0, 0); done(frames.filter((d) => d > 50)); }, 400);
-  };
-  step();
-}));
+const longFrames = (page) => page.evaluate(pageFn('long-frames'));
 
 const SHEET_MAX_HEIGHT = 1600;
 const contactSheet = async (page, browser, target) => {
@@ -279,6 +224,14 @@ const contactSheet = async (page, browser, target) => {
 };
 
 const CAP = 80;
+
+// The new headless mode holds the frames of a fresh browser for 300 to 400 ms right after its first one: the load
+// trace of the first page would miss the start of every entrance (a jump, the delays of a stagger) inside that gap.
+// A throwaway page runs frames until ten in a row arrive on time, at most 3 s, so the measured load starts warm.
+const warmUp = async (page) => {
+  await page.goto('data:text/html,<p>warm-up</p>').catch(() => {});
+  await page.evaluate(pageFn('warm-up-frames')).catch(() => {});
+};
 const reload = async (page) => { await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => !window.__mt?.active('load'), null, { timeout: 8000 }).catch(() => {}); };
 
 // The selector's element, in view and with its centre, ready for a real mouse click.
@@ -328,14 +281,19 @@ export const audit = async () => {
   mkdirSync(out, { recursive: true });
   // The old headless shell draws WebGL black —a globe or a shader vanishes from the video—; the new
   // headless mode (`channel: 'chromium'`) renders with the real GPU. Falls back if it is not there.
-  const browser = await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch());
+  const browser = trackBrowser(await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch()), { tool: 'motion-audit' });
+  try { return await auditIn(browser); } finally { await closeBrowser(browser); }
+};
+
+const auditIn = async (browser) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   await context.addInitScript(tracer);
   const page = await context.newPage();
+  await warmUp(page);
   const response = await page.goto(url, { waitUntil: 'load', timeout: 45000 });
   await page.waitForTimeout(1500);
   const wall = await wallOf(page, response, url);
-  if (wall) { await browser.close(); return { error: wallMessage(url, wall) }; }
+  if (wall) { return { error: wallMessage(url, wall) }; }
   // The load trace runs by itself for 4000 ms from the start of the document.
   await page.waitForFunction(() => !window.__mt?.active('load'), null, { timeout: 8000 }).catch(() => {});
   const loadRec = await page.evaluate(() => window.__mt?.end('load') ?? null).catch(() => null);
@@ -355,16 +313,7 @@ export const audit = async () => {
   const visible = [];
   for (const h of handles) {
     if (visible.length >= max) break;
-    const shown = await h.evaluate((n) => {
-      if (n.disabled || n.getAttribute('aria-disabled') === 'true') return false;
-      const target = n.matches('input') && getComputedStyle(n).opacity === '0' ? n.closest('label') ?? n : n;
-      for (let e = target; e; e = e.parentElement) {
-        const c = getComputedStyle(e);
-        if (c.opacity === '0' || c.visibility === 'hidden' || c.display === 'none') return false;
-      }
-      const r = target.getBoundingClientRect();
-      return r.width > 1 && r.height > 1;
-    }).catch(() => false);
+    const shown = await h.evaluate(pageFn('control-shown')).catch(() => false);
     if (shown) visible.push(h);
   }
   const elements = [];
@@ -409,8 +358,7 @@ export const audit = async () => {
     } else interruptReport = { selector: click, error: 'the second click was not recorded' };
   }
   if (story) storyReport = await storyRun(page);
-  await browser.close();
-
+  
   const roles = buildRoles({ load, scroll, click: clickEls, hover: primary, story: storyReport });
   const hoverMoves = (name) => elements.filter((e) => (e.moments[name]?.motion ?? []).some((m) => m.moves.length)).length;
   const grammarOf = grammar([...load, ...scroll, ...clickEls], roles, { hover: hoverMoves('hover'), press: hoverMoves('press'), focus: hoverMoves('focus'), of: elements.length });

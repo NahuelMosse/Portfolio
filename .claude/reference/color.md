@@ -27,8 +27,8 @@ Chroma hierarchy: neutrals and backgrounds low, one action color high. The actio
 - Check: at most 2 accent tokens besides the primary in a view; the CTA has the largest ΔE of its surroundings; accent area <= 10-15%; `design-round` row `palette: accent reserved` (applies only when the accent also colors non-actions).
 
 ## 6. Proportions as a range
-Declare the proportion: 60/30/10 by default, 75/20/5 when the audience does not know the brand, 60/20/10/10 with four colors. It is a heuristic, not a standard.
-- Check: measured proportion (k-means of 5 clusters over a capture) within ±10 points of the declared one.
+The accent of step 5 is the action colour; the owned colour of the brand (`reference/brand.md`) is not an accent and is not capped by it: it may be the dominant, at full chroma, in whole fields. Restraint is for the action colour, never for the identity. Declare the proportion: 60/30/10 by default, 75/20/5 when the audience does not know the brand, 60/20/10/10 with four colors. It is a heuristic, not a standard.
+- Check: measured proportion (k-means of 5 clusters over a capture) within ±10 points of the declared one; unless the sheet declares `palette: monochrome because …`, one cluster of OKLCH chroma ≥ .10 covers 20 % or more of at least one full-screen capture (*): neutrals with a hue plus a small accent, and nothing else, is the dead palette.
 
 ## 7. Per-variant palettes (plans, categories, flavors)
 Applies when the page has variants; otherwise this step is skipped.

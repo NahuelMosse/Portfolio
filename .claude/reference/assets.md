@@ -8,8 +8,8 @@ In a blind comparison of three versions of one landing, the one with integrated 
 Each rule has its check; the `designer` runs them before the last capture round.
 
 1. **Nothing drawn with primitives to show objects or icons.** Geometry only as a system (grid, type, data).
-   *Check:* no decorative element combines `border-radius: 50%` with `radial-gradient` or an `inset` shadow; no SVG of circles and paths standing for an object.
-2. **One icon set per screen, from Iconify** (`https://api.iconify.design/<set>/<icon>.svg`): Lucide, Phosphor or Tabler.
+   *Check:* no decorative element combines `border-radius: 50%` with `radial-gradient` or an `inset` shadow; no SVG of circles and paths standing for an object, except trade icons that pass `lettering.md`, 4.
+2. **One icon set per screen for the interface, from Iconify** (`https://api.iconify.design/<set>/<icon>.svg`): Lucide, Phosphor or Tabler.
    *Check:* the SVGs share one `stroke-width` and one grid; one set prefix in the sources.
 3. **One photographic genre per page** (all editorial, all product on seamless, all architectural daylight).
    *Check:* the contact sheet of the page's images reads as one shoot; the (R-B) warmth of the images varies by 10 or less.
@@ -66,9 +66,9 @@ Every asset has a line in `specs/<card>/CREDITS.md`: file, source URL, author, l
 ## Generated stills
 
 How to generate (what may be used, the written look, the shot list, the prompt, the set, the rejection pass, delivery, footage): the skill's `references/generation.md`, read before the first prompt.
-**Generator:** a tool of the session, an MCP server or a local model directly; an API key or an external CLI only when `## Look` (`generator: <name>`) or the person names it. The kit never contracts a service or falls back to a paid API by itself.
+**Generator:** a tool of the session, an MCP server or a local model directly; an API key or an external CLI (Codex) only when the person names it: in the card's `## Look` (`generator: <name>`), in the request, or once for every card with a line `Image generator: <name>` in a CLAUDE.md the session loads (the repo's or the person's own). A named generator is used whenever the case allows it (rule below: never the client's own product, room, people or interface); the report says what it spent of the person's plan. The recipe for Codex, and for an object that floats over the page with any generator, is `codex-images.md`. The kit never contracts a service or falls back to a paid API by itself.
 A generated photographic still may carry section photos; as the hero only when it holds full screen beside a real photograph of the same kind of subject, side by side at 1440 and 390, and only when it is a very good picture that makes sense as the first look of this business, not of any in its category (otherwise a real photograph). A hero video is real footage or a clip made from an approved still that passes rule 9; never parallax of generated stills, which lost to real footage in a blind test.
-Never generated: the client's own product, room, people or interface, a logo, a chart, an icon.
+Never generated: the client's own product, room, people or interface, a logo, a chart, an icon. People are generated like any other picture when they pass `finish.md`, 5; the icons of the trade are drawn, by `lettering.md`, 4.
 
 ## Theme illustration
 

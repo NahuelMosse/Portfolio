@@ -1,6 +1,8 @@
 // Reading of `specs/<card>/card.md`, the card's single document: `## Specs`, `## Tasks`, `## Gate` and `## Log`.
-// One reading for risk.mjs (classification), verify.mjs (the gate) and card.mjs (the File map of a card with no plan).
+// One reading for kit risk (classification), kit verify (the gate) and `kit card` (the File map of a card with no plan).
 // The tag a test carries for a spec is `@<ID>-S<n>` (the shape of the scenario tags, `@<ID>-H<NN>-<NN>`).
+// Log declarations: `declared · <kind> · <target> · <why>` (the target is a file, a glob or a comma list: `declaredMatch`).
+// A Log in git conflict is merged by `mergeLogConflicts` (kit log --merge) and a write that resolves it passes `logViolation` when it keeps every line of both sides.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -36,6 +38,9 @@ export const rolesOf = (text) => {
 };
 
 const TESTS_MARK = /\s*·\s*tests:/i;
+// A parenthesis with spaces is prose about the files (`server/src/modules/ (the mod.rs of each module)`): only the paths in it count.
+const PROSE = /\(([^()]*\s[^()]*)\)/g;
+const pathsIn = (prose) => prose.split(/[\s,]+/).filter((w) => w.includes('/')).join(' ');
 // `- T1 · S1,S2 · src/a.mjs, test/a.test.mjs · tests: test/a.test.mjs "title @ID-S1"` → { id: 'T1', specs: ['S1', 'S2'], files: [...] }.
 // What follows `· tests:` is the planned tests (plannedTestsOf), not files.
 export const tasksOf = (text) => (sectionOf(text, 'Tasks') ?? '').split('\n').flatMap((line) => {
@@ -44,7 +49,7 @@ export const tasksOf = (text) => (sectionOf(text, 'Tasks') ?? '').split('\n').fl
   return [{
     id: m[1],
     specs: m[2].split(/[\s,]+/).filter((s) => /^S\d+$/.test(s)),
-    files: m[3].split(TESTS_MARK)[0].replace(ROLE_MARK, '$1').split(/[\s,]+/).map((f) => f.replace(/^`|`$/g, '').replaceAll('\\', '/')).filter(Boolean),
+    files: m[3].split(TESTS_MARK)[0].replace(ROLE_MARK, '$1').replace(PROSE, (_, prose) => ` ${pathsIn(prose)} `).split(/[\s,]+/).map((f) => f.replace(/^`|`$/g, '').replaceAll('\\', '/')).filter(Boolean),
   }];
 });
 
@@ -56,38 +61,50 @@ export const plannedTestsOf = (text) => (sectionOf(text, 'Tasks') ?? '').split('
   return [...line.slice(at).matchAll(/([^\s"“;:]+)\s+["“]([^"”]+)["”]/g)].map((m) => ({ task: id, file: m[1].replace(/^`|`$/g, '').replaceAll('\\', '/'), title: m[2] }));
 });
 
-// What each task says about the code that already exists: an indented line under its T line, `reuses: <piece it uses or extends>`
-// or `new: <why nothing in the repo fits>` → [{ id, files, kind: 'reuses'|'new'|null, text }].
-export const reuseOf = (text) => {
-  const tasks = tasksOf(text);
-  const out = [];
-  let current = null;
-  for (const line of (sectionOf(text, 'Tasks') ?? '').split('\n')) {
-    const id = line.match(/^\s*(?:[-*]\s*)?(T\d+)\s*·/)?.[1];
-    if (id) { current = { id, files: tasks.find((t) => t.id === id)?.files ?? [], kind: null, text: '' }; out.push(current); continue; }
-    const m = current && !current.kind && line.match(/^\s+(?:[-*]\s*)?(reuses|new):\s*(.*?)\s*$/i);
-    if (m) { current.kind = m[1].toLowerCase(); current.text = m[2]; }
-  }
-  return out;
-};
-
-// The justification of a new layer or pattern, indented under its T line: `why-layer: <the rule it isolates or the second variant>` → Map(T id → text).
-export const whyLayerOf = (text) => {
-  const out = new Map();
-  let current = null;
-  for (const line of (sectionOf(text, 'Tasks') ?? '').split('\n')) {
-    const id = line.match(/^\s*(?:[-*]\s*)?(T\d+)\s*·/)?.[1];
-    if (id) { current = id; continue; }
-    const m = current && line.match(/^\s+(?:[-*]\s*)?why-layer:\s*(.*?)\s*$/i);
-    if (m) out.set(current, m[1]);
-  }
-  return out;
-};
-
 // The assumptions `## Specs` declares: `<ID>-ASM-NN · <reading> · S<n>`.
 export const asmsOf = (text) => [...new Set((sectionOf(text, 'Specs') ?? '').match(/[A-Z][A-Z0-9]*-\d+[A-Za-z0-9]*-ASM-\d+/g) ?? [])];
 
-export const hasTasksSection = (text) => sectionOf(text, 'Tasks') !== null;
+// The parts a card declares in `## Specs` with `### P<n> · <title>`: the S# and ASM lines under each heading, the tasks that
+// name those S#, and the fenced blocks of the `### P<n>` of `## Gate`. A card with no such heading has no parts.
+export const partsOf = (text) => {
+  const parts = [];
+  for (const line of (sectionOf(text, 'Specs') ?? '').split('\n')) {
+    const head = line.match(/^###\s+(P\d+)\s*·\s*(.*?)\s*$/);
+    if (head) { parts.push({ id: head[1], title: head[2], specs: [], asms: [], tasks: [], gate: '' }); continue; }
+    const part = parts.at(-1);
+    if (!part) continue;
+    const spec = line.match(/^\s*(?:[-*]\s*)?(S\d+)\b/);
+    if (spec) part.specs.push(spec[1]);
+    for (const asm of line.match(/[A-Z][A-Z0-9]*-\d+[A-Za-z0-9]*-ASM-\d+/g) ?? []) if (!part.asms.includes(asm)) part.asms.push(asm);
+  }
+  for (const chunk of (sectionOf(text, 'Gate') ?? '').split(/^### (?=P\d+\b)/m).slice(1)) {
+    const part = parts.find((p) => p.id === chunk.match(/^P\d+/)[0]);
+    if (part) part.gate = fencedBlocks(chunk).join('\n');
+  }
+  for (const task of tasksOf(text)) parts.find((p) => task.specs.some((s) => p.specs.includes(s)))?.tasks.push(task.id);
+  return parts;
+};
+
+// What `--part P<n>` covers: the parts P1..Pn (`ids`, their S# in `specs`, `last` when n is the final part). A card with no parts is
+// one implicit part, P1, whose scope is the whole card (`specs: null`). Null when the card has no such part.
+export const partScopeOf = (text, id) => {
+  const parts = partsOf(text);
+  if (!parts.length) return id === 'P1' ? { ids: ['P1'], specs: null, last: true } : null;
+  const at = parts.findIndex((p) => p.id === id);
+  if (at < 0) return null;
+  const upTo = parts.slice(0, at + 1);
+  return { ids: upTo.map((p) => p.id), specs: upTo.flatMap((p) => p.specs), last: at === parts.length - 1 };
+};
+
+// The fenced blocks of `## Gate` for the parts in `ids`: the shared block before the first `### P<n>` and each listed part's, in file order.
+export const gateBlocksThrough = (text, ids) => {
+  const section = sectionOf(text, 'Gate');
+  if (section === null) return [];
+  const [shared, ...chunks] = section.split(/^### (?=P\d+\b)/m);
+  return [...fencedBlocks(shared), ...chunks.filter((c) => ids.includes(c.match(/^P\d+/)[0])).flatMap(fencedBlocks)];
+};
+
+export const hasTasksSection =(text) => sectionOf(text, 'Tasks') !== null;
 
 // The commands of the first code block of `## Gate`.
 // Every fenced block of the section, in order: a gate split in two blocks runs both.
@@ -157,8 +174,8 @@ export const cardIdOf = (cardDir) => {
   return folder.match(/^[A-Z][A-Z0-9]*-\d+[A-Za-z0-9]*/)?.[0] ?? null;
 };
 
-// The classification `risk.mjs` froze, or null when the card has none yet.
-// What the diff raised (`escalated`, written by `risk.mjs --diff`) is what counts: review and lenses come out already raised.
+// The classification `kit risk` froze, or null when the card has none yet.
+// What the diff raised (`escalated`, written by `kit risk --diff`) is what counts: review and lenses come out already raised.
 export const riskOf = (cardDir) => {
   try {
     const frozen = JSON.parse(readFileSync(join(cardDir, 'risk.json'), 'utf8'));
@@ -176,9 +193,68 @@ export const applyEdit = (current, input = {}) => {
 // What `## Log` holds, from its heading to the end of the file (the last section).
 export const logOf = (text) => String(text).split(/^## Log\b.*$/m)[1] ?? '';
 
-// Why a write to card.md is not allowed, or null: L1 never changes and `## Log` only grows at its end.
+// What the card waives on purpose: the Log lines `declared · <kind> · <target> · <why>`, as a Map from the target (a file,
+// a rule id, a test file; with `/`) to the why. Every check that can be waived reads its kind here; the close lists them.
+// The target may be a glob (`src/**/seed-*.ts`) or a comma list (`a.ts, b.ts`): the Map key is the whole target text, one
+// declaration being one entry; `declaredMatch` asks whether a file falls under any key.
+export const declaredIn = (text, kind) => {
+  const line = new RegExp(`declared\\s*·\\s*${kind}\\s*·\\s*\`?([^·:\`]+?)\`?\\s*·\\s*(.+?)\\s*$`);
+  return new Map(logOf(text).split('\n').map((l) => l.match(line)).filter(Boolean).map((m) => [m[1].trim().replaceAll('\\', '/'), m[2]]));
+};
+
+// `src/**/seed-*.ts`: `*` stays inside a folder, `**` crosses folders, `?` is one character.
+export const globRegExp = (glob) => new RegExp(`^${String(glob).replaceAll('\\', '/').replace(/^\.\//, '').replace(/[.+^${}()|[\]\\]/g, '\\$&')
+  .replace(/\*\*\//g, '\u0000').replace(/\*\*/g, '\u0001').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]').replaceAll('\u0000', '(?:.*/)?').replaceAll('\u0001', '.*')}$`);
+export const targetsOf = (key) => String(key).split(',').map((t) => t.trim()).filter(Boolean);
+export const declaredMatch = (declared, file) => [...declared.keys()].some((key) => targetsOf(key).some((t) => t === file || (/[*?]/.test(t) && globRegExp(t).test(file))));
+// A Log with git conflict markers, as the two branches that appended to it left it. `ours` and `theirs` are the lines of each side.
+const NUMBER = /^\s*[-*]\s*L\d+\s*·\s*/;
+const bodyOf = (line) => line.replace(NUMBER, '').trim();
+const dateOf = (line) => bodyOf(line).match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? '';
+const segmentsOf = (text) => {
+  const out = [];
+  let plain = [];
+  let hunk = null;
+  for (const line of String(text).split('\n')) {
+    if (!hunk && /^<<<<<<< /.test(line)) { out.push({ plain }); plain = []; hunk = { ours: [], theirs: [], side: 'ours' }; continue; }
+    if (hunk && /^\|\|\|\|\|\|\| /.test(line)) { hunk.side = 'base'; continue; }
+    if (hunk && /^=======\s*$/.test(line)) { hunk.side = 'theirs'; continue; }
+    if (hunk && /^>>>>>>> /.test(line)) { out.push(hunk); hunk = null; continue; }
+    if (hunk) { if (hunk.side !== 'base') hunk[hunk.side].push(line); } else plain.push(line);
+  }
+  out.push({ plain });
+  return out;
+};
+export const hasLogConflict = (text) => /^<<<<<<< /m.test(logOf(text));
+
+// Resolves the conflicts of the `## Log`: both sides stay, in date order; only the incoming lines (`theirs`) are renumbered,
+// after the highest number, and they keep their date. A line both sides wrote is kept once. Returns { text } or { error }.
+export const mergeLogConflicts = (text) => {
+  const segs = segmentsOf(text);
+  let seenLog = false;
+  for (const s of segs) {
+    if (s.plain) { if (/^## Log\b/m.test(s.plain.join('\n'))) seenLog = true; } else if (!seenLog) return { error: 'a conflict outside `## Log`: resolve it by hand, this only merges the Log' };
+  }
+  const mine = segs.flatMap((s) => s.plain ?? s.ours);
+  const ours = new Set(mine.map(bodyOf));
+  let n = Math.max(0, ...mine.flatMap((l) => l.match(/^\s*[-*]\s*L(\d+)\b/)?.slice(1) ?? []).map(Number));
+  const merged = segs.flatMap((s) => {
+    if (s.plain) return s.plain;
+    const incoming = s.theirs.filter((l) => l.trim() && !ours.has(bodyOf(l))).map((l) => `- L${++n} · ${bodyOf(l)}`);
+    return [...s.ours.filter((l) => l.trim()), ...incoming].map((line, i) => ({ line, i })).sort((a, b) => dateOf(a.line).localeCompare(dateOf(b.line)) || a.i - b.i).map((x) => x.line);
+  });
+  return { text: merged.join('\n') };
+};
+
+// Why a write to card.md is not allowed, or null: L1 never changes and `## Log` only grows at its end. A Log in conflict may be
+// resolved by a write that keeps every line of both sides (the incoming ones renumbered).
 export const logViolation = (current, next) => {
   if (requirementOf(current).trim() && requirementOf(next).trim() !== requirementOf(current).trim()) return 'L1, the requirement as the card gave it, is never edited';
+  if (hasLogConflict(current)) {
+    const kept = new Set(logOf(next).split('\n').map(bodyOf));
+    const lost = segmentsOf(logOf(current)).flatMap((s) => s.plain ?? [...s.ours, ...s.theirs]).filter((l) => NUMBER.test(l) && !kept.has(bodyOf(l)));
+    return lost.length ? `\`## Log\` is in conflict: the resolution keeps every line of both sides, and ${lost.length} ${lost.length === 1 ? 'is' : 'are'} missing (${lost[0].trim().slice(0, 60)})` : null;
+  }
   const before = logOf(current).trimEnd();
   if (before.trim() && !logOf(next).startsWith(before)) return '`## Log` only grows: a line written there is not changed or removed';
   return null;
@@ -218,6 +294,6 @@ export const actHold = (a, doc = null) => {
 // The ACT that still hold the close: open, or `closed`/`declared` without its output or reason.
 export const actsHolding = (text, doc = null) => actsOf(text).filter((a) => actHold(a, doc));
 
-// The line `install.mjs --update --card-open` leaves in the card's `## Log`.
+// The line `kit install --update --card-open` leaves in the card's `## Log`.
 export const nextLogNumber = (text) => Math.max(0, ...[...String(text).matchAll(/^\s*[-*]\s*L(\d+)\b/gm)].map((m) => Number(m[1]))) + 1;
 export const kitLogLine = (text, from, to, reason) => `- L${nextLogNumber(text)} · ${new Date().toISOString().slice(0, 10)} · kit updated ${from} → ${to} · ${reason}\n`;

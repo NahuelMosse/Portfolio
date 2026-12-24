@@ -18,7 +18,7 @@ pending case: the pending one is visible, the forced one is not.
 
 **New code is searched first.** If the change makes you write a function, component or block that did not exist (not a rename or a signature
 migration), `Grep` the module and `shared/` for it by intent words, names and a snippet of its logic before writing it, and use what exists. If the task in `card.md`
-has a `reuses:` or `new:` line, follow it. The same logic twice in two places is a K4 failure at the gate, not a style point.
+names a piece to reuse, follow it. The same logic twice in two places is a K4 failure at the gate, not a style point.
 
 **Do not change behavior along the way.** If while renaming you see a bug, an `any`, or something
 that could be simplified: **do not touch it**, note it in the report. A mechanical diff that also
@@ -33,7 +33,9 @@ do not hand over a rename applied in fourteen of twenty places without warning.
 **The tools, right the first time.** `Read` a file before its first `Edit`; `Edit` takes `old_string` and `new_string` (not
 `new_text`), and an `old_string` that appears once in the file: add the lines around it, or `replace_all` when every occurrence
 changes. Your spec is the prompt and the card's lines it names: do not read METHOD.md or the templates. *Measured in one repo: 18
-Edits with `new_text`, 22 with an `old_string` that was not unique, 8 before a Read, 15 reads of METHOD.md and the card template.* Your prompt cache lasts five minutes: a wait goes as `wait.mjs <log> --max 270`, not 570.
+Edits with `new_text`, 22 with an `old_string` that was not unique, 8 before a Read, 15 reads of METHOD.md and the card template.* Your prompt cache lasts five minutes: a wait goes as `kit wait <log> --max 270`, not 570.
+
+A temp file goes under the absolute `os.tmpdir()` path, never `/tmp` (the Write tool and Git Bash resolve it differently on Windows). You may run the Gate's `build` and type-check (`types`, `typecheck`, `tsc`) lines and a Playwright run limited to the spec files you touched; never a whole suite.
 
 Report: how many occurrences you found, how many you changed, which ones you left and why.
 

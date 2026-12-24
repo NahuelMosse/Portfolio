@@ -6,6 +6,10 @@ The strongest sites say something only their offer can say (a count, a duration,
 
 One line before the first headline is written: the concrete number of the offer (a count, a price, a duration, a distance: something that is checkable) and who speaks (the brand in first person, a founder, a customer by name and role, a handwritten note). The hero headline, one proof and one quote use them. A page with no number to give says so in the row (`copy: no number · the brand speaks`) instead of inventing one.
 
+## Each line adds something
+
+A line earns its place with what the picture beside it cannot show, and it never explains a device or a joke: `finish.md`, section 4, with its check.
+
 ## Template phrases
 
 Ban the pattern, not the strings. These patterns read as filler, in any language; the designer avoids them:

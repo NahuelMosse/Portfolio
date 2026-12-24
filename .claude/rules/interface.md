@@ -27,7 +27,7 @@ scenario test detects it, because the scenario says what can be done, not from w
 file, an account, a case) fails by burying the decision under everything it can show, not by its
 components. The card lists what the user decides there and, per field, the decision it serves and
 its tier (`glance`, `detail`, `audit`); the brief turns that into zones, one per decision, and
-`ia-check.mjs` measures the result in the browser (`templates/card.md`, `## Information`).
+`ia-check.mjs` measures the result in the browser (`templates/card-look.md`, `## Information`).
 
 **Before looking for a signature, calibrate how much is called for.** `interface-design` pushes
 toward standing out without asking which screen it is about, and not all screens tolerate the same.
@@ -137,7 +137,7 @@ block shows up in two views, it goes to a primitive with its variants.
 touches a screen, in `design/line.md` with its values declared as tokens in a single place,
 following `.claude/templates/design-line.md`: the references, the direction, the tokens, the
 typography, **the component set**, the state changes of the screen, the signature interactions, the
-data states and the voice. The cards that follow **use it and extend it**. `verify.mjs` flags every
+data states and the voice. The cards that follow **use it and extend it**. `kit verify` flags every
 color or duration written by hand in what the card adds, a card that touches a screen without a
 design line, and a control written by hand when the set has it.
 
@@ -153,12 +153,13 @@ confirms, waits, edits and navigates is in the design line's patterns
 with its gallery, starts from `.claude/templates/components/` and follows
 `.claude/reference/components.md`: every component designed once, with all its states and its
 motion, and every screen inherits it. A component that is missing enters the set before being
-used. The plan names the set in the `reuses:` of the task that builds the screen, and the gate
+used. The task that builds the screen names the set, and the gate
 measures it (`I-set`): of the classes the card's markup names, at least 60 % are defined by the set
 or by a stylesheet the repo already had, the screen loads the set's stylesheets, and a card with
 `## Information` uses at least three blocks of the record (`design/components/record.html`); a
-button, field, select, table or dialog written without the set's class fails as well. In a repo
-with shadcn (`components.json`), the `reuses:` names registry items or `components/ui/` files, and a
+button, field, select, table or dialog written without the set's class fails as well, and so does a
+screen that renders markup with fewer than five class words in all (inline styles and CSS-in-JS do not count). In a repo
+with shadcn (`components.json`), the task names registry items or `components/ui/` files, and a
 native control written outside `components/ui/` fails the gate (`I-catalog`): it is installed, not drawn.
 
 **And the brief designs each element, not only the screen.** For each new or changed element, the
@@ -188,7 +189,7 @@ the DOM in the event's own task: no exit animation on that node, no `hidden`, no
 for it is `not applicable · the card pins it`; a brief line that contradicts the card is a `fails`
 of the plan against the snapshot.
 
-`verify.mjs` checks that there is motion and its reduced version; `motion-audit.mjs`, in the
+`kit verify` checks that there is motion and its reduced version; `motion-audit.mjs`, in the
 browser, that every element and every inventoried change responds, in range, without layout
 animation and without long frames. How it looks is the designer's rounds.
 

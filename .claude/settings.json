@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tools/hook-dispatch.mjs\" PreToolUse",
+            "command": "set -- PreToolUse; . \"$CLAUDE_PROJECT_DIR/.claude/kit-hook.sh\"",
             "timeout": 60
           }
         ]
@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tools/hook-dispatch.mjs\" PostToolUse",
+            "command": "set -- PostToolUse; . \"$CLAUDE_PROJECT_DIR/.claude/kit-hook.sh\"",
             "timeout": 30
           }
         ]
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tools/hook-dispatch.mjs\" Stop",
+            "command": "set -- Stop; . \"$CLAUDE_PROJECT_DIR/.claude/kit-hook.sh\"",
             "timeout": 30
           }
         ]
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tools/hook-dispatch.mjs\" SubagentStop",
+            "command": "set -- SubagentStop; . \"$CLAUDE_PROJECT_DIR/.claude/kit-hook.sh\"",
             "timeout": 30
           }
         ]
@@ -54,18 +54,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tools/hook-dispatch.mjs\" SessionStart",
+            "command": "set -- SessionStart; . \"$CLAUDE_PROJECT_DIR/.claude/kit-hook.sh\"",
             "timeout": 30
           }
         ]
       }
     ],
-    "UserPromptSubmit": [
+    "SessionEnd": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tools/hook-dispatch.mjs\" UserPromptSubmit",
+            "command": "set -- SessionEnd; . \"$CLAUDE_PROJECT_DIR/.claude/kit-hook.sh\"",
             "timeout": 30
           }
         ]

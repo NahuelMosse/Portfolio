@@ -1,0 +1,3 @@
+.claude/kit text eol=lf
+.claude/kit.cmd text eol=crlf
+.claude/*.sh text eol=lf

@@ -8,9 +8,26 @@ A screen that marketing or a campaign asks for (a landing, a newsletter or launc
 
 **A landing declares its genre.** `## Look` carries `ref-genre: <genre>` (free text; the sections below are `drink-food`, `cosmetics`, `local-service`, `saas`, `app`; a document takes «Report or long document») and a
 `ref:` from the nearest genre's section: the same-genre reference is mandatory, it gives the structure and the conventions people expect. The level
-is set by the **first** `ref:`, the one of award level, of the genre or lateral; a store of the genre is not the ceiling. One or two
+is set by the **first** `ref:`, taken from `## The bar`; a store of the genre is not the ceiling. One or two
 `### Lateral` references of other genres give the trait of excellence. Every URL below answered with a real page when it was fetched; a
 reference that later answers a bot wall or an error is retried once (fresh context, longer wait) and, if it still fails, replaced by the next one of its section: the substitute is of the same product genre. The retry is recorded in `rondas.md`.
+
+## A gallery is a place to look, never the reference
+
+One Page Love, Httpster, CSS Design Awards, Saaspo, Recent, Siteinspire, Refero and Cosmos list other people's sites. None of them is ever a `ref:`. A landing
+or brand page opens one or two at the trade of the card and one at a trait the design line needs, looks at 8 live sites or more, and takes at least one `ref:` or
+lateral found there and not listed in this file: pages that only draw on this list end up citing the same three sites. `rondas.md` names the ones opened,
+the one chosen and what it does that this business needs; the live site is captured, never the gallery's thumbnail.
+
+## The bar
+
+Sites a person ranked by what a client would pay for the page. The first `ref:` of a landing is one of the two top tiers; the genre's reference still gives the structure. The critic's side-by-side (`design-critic`, Look step 5) puts the page beside it.
+
+- **Top (USD 10k):** https://locomotive.ca/en (type and motion composed as one piece) · https://www.oatly.com/ (the design is good; the voice of its copy is what makes it exceptional).
+- **Next (USD 5k):** https://www.apple.com/airpods-pro/ · https://family.co/ · https://www.headspace.com/ · https://teenage.engineering/
+- **Good, kept as references:** https://attio.com/ · https://www.instrument.com/ · https://koto.com/ (its opening video only; the rest of the page is average) · https://linear.app/ · https://omsom.com/ · https://www.pentagram.com/ · https://www.raycast.com/ · https://ritual.com/ · https://www.saasui.design/ · https://stripe.com/ · https://www.sweetgreen.com/ · https://wearecollins.com/
+
+A site built on photographs looks good largely because of their quality: its layout with weaker pictures does not reach its level. What a page takes from such a reference is what holds with the pictures it really has (the type, the voice, the motion, the system); a layout that depends on studio photography needs studio-grade pictures (generated or the client's) or another layout.
 
 ## Form or sign-up
 
@@ -36,7 +53,7 @@ reference that later answers a bot wall or an error is retried once (fresh conte
 
 ## Dashboard or metrics
 
-A product screen names `ref-kind: product` in `## Look`: its references are real product UI, never a login or a marketing page. `bot-wall.mjs` checks it when `app.mjs probe` opens a reference: it answers `login-wall`, `marketing` or `not-product` and the capture stops with `could not run: <url> is a login wall / marketing page (<why>)`. A login, a homepage or a docs page is never the reference of a dashboard; use a public demo or a public page of the product itself.
+A product screen names `ref-kind: product` in `## Look`: its references are real product UI, never a login or a marketing page. `bot-wall.mjs` checks it when `kit app probe` opens a reference: it answers `login-wall`, `marketing` or `not-product` and the capture stops with `could not run: <url> is a login wall / marketing page (<why>)`. A login, a homepage or a docs page is never the reference of a dashboard; use a public demo or a public page of the product itself.
 
 - https://plausible.io/plausible.io · the live demo: KPIs in a row with dividers, one chart, two plain tables with a bar behind the value, one accent.
 - https://play.grafana.org/d/cd426304-be2c-4211-b1e5-fdf30c56af39/system-overview · a monitoring board at full width: time controls, flat titled panels, series with their legend.
@@ -132,8 +149,12 @@ a caption and a source, a contents list, and `@page` rules for the print. No sto
 - https://vercel.com · grid and contrast, strong type, one line of promise.
 - https://www.raycast.com · depth with gradients and glass, keyboard visuals.
 - https://www.getlayers.ai · the templates to see the composition of a SaaS landing.
-- https://awwwards.com/websites/sites_of_the_day/ · the site of the day, for the level of motion and composition.
-- https://godly.website · a curated catalog of top-level pages.
+- https://onepagelove.com/genre/landing-page · one-page sites, free to browse by genre (`/genre/<genre>`: `restaurant`, `product-physical`, `service`, `event`, `portfolio`) and by style (`/style/<style>`: `editorial`, `typographic`, `bold`, `illustrative`); each entry links to the live site, and the live site is the one captured.
+- https://httpster.net/type/food-drink/ · about 3,100 sites with a taste for the unusual, by trade (`/type/<type>`: `food-drink`, `health`, `beauty`, `fashion`, `property`, `service`) and by trait (`/style/<style>`: `colourful`, `non-standard-layout`, `print`, `typographic`), each with its live link.
+- https://www.cssdesignawards.com/website-gallery · awarded sites with the judges' scores, by trade (`?industry=food%2Fdrink`, `wellbeing`, `services`) and by technique (`?feature=typographic`, `scroll`, `WebGL`): the place to look for an idea of award level, not for structure.
+- https://saaspo.com/page-types/saas-landing-page-examples · software companies only, by page (`/page-types/`: pricing, product, about, customers) and by trade (`/industry/<industry>-saas-websites-inspiration`). Many of its entries share one look; take the page's structure from it, not the trait.
+- https://recent.design/websites · recent sites picked by hand (the former Godly), each entry with its live link.
+- https://www.siteinspire.com/websites/category/e-commerce · sites by category and style.
 - https://unseen.co · a studio site: page transitions and WebGL, the pace of each change of view.
 - https://illoca.unseen.co · a product page from the same studio: how imagery and motion carry the story.
 - https://a24.raviklaassens.com · editorial with scroll: type and image entering in sequence.
@@ -235,8 +256,9 @@ Inner pages to capture: a feature page and the download or sign-up step.
 
 ## More to compare
 
-- https://mobbin.com · real flows of the apps, by screen.
-- https://refero.design · screenshots by pattern.
+- https://styles.refero.design · about 2,000 sites, each with its extracted system: colors with their role, families with weights and sizes, radii, shadows, and the live URL. Free, no login. Where a palette or a type pairing comes from when the skill's deal says nothing about the business: open the style of a site of the genre, read why it works, and capture the live URL.
+- https://mobbin.com · real flows of the apps, by screen; the free tier shows a limited set, with no search and no flows.
+- https://www.cosmos.so/explore/ui-ux · image moodboards by theme (`/explore/<theme>`): the photography and art direction a generator is briefed with. No source site, so never the reference of level.
 - https://pageflows.com · whole user flows on video.
 - https://typeform.com/templates · one question per screen, with a transition between them.
 
@@ -246,6 +268,7 @@ A screen's whole reference gives the level; a gallery of one kind of section giv
 entry it takes into `ref/` like any other, and the screen builds it with its own copy, colors and the set's components, never as a copy of the entry.
 
 - https://unsection.com · whole sections sorted by type: hero, pricing, FAQ, footer.
+- https://onepagelove.com/sections · sections cut from real sites, about 60 kinds (`/section/<kind>`: `how-it-works`, `menu`, `before-after`, `services-list`, `comparison-table`, `cta-footer`).
 - https://navbar.gallery · navigation bars of real sites.
 - https://cta.gallery · calls to action, the piece of a landing that sells and the most designed one.
 - https://footer.design · footers that close a page with intent.

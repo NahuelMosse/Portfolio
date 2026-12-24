@@ -11,7 +11,7 @@ Mobile first, and every class native: never a desktop shrunk, never a phone stre
 | expanded | 840-1199 | rail or sidebar visible, no hamburger | list-detail with 2 panels side by side | touch or pointer: targets stay large | 24 px |
 | large, extra-large | >= 1200 | sidebar or expanded rail visible, no hamburger | several panels; what mobile hides in overflow is shown | pointer, click 24 px or more, controls of 28-32 px | 24 px |
 
-Round widths: 390, 768, 1024 and 1440.
+Round widths: 390, 768, 1024 and 1440, captured in full. The round also measures the page at every screen of `tools/screen-set.mjs`: 360x740, 390x844, 768x1024, 1024x768, 1366x650, 1536x730, 1440x900, 1920x950, 2560x1300 and 3440x1300 (the browser window, not the monitor).
 
 ## Rules, each with its check
 1. **The base CSS is the phone.** Desktop enters with `@media (min-width: …)`. A sheet dominated by `max-width` is a shrunk desktop. [round] media queries: `max-width` outnumbering `min-width` says «desktop-first».
@@ -30,6 +30,8 @@ Round widths: 390, 768, 1024 and 1440.
 14. **Desktop is reachable by keyboard:** everything with Tab, visible focus, standard shortcuts (Esc closes, Enter submits, `/` or Ctrl+K searches). Right click and tooltips repeat visible actions, never the only path.
 15. **Reading width:** running text under about 75 characters per line on wide screens; extra space goes to panels, not to longer lines.
 16. **Desktop is composed, not a stretched phone.** From 1200 the hero content (text and media of the first viewport) spans half the width or more, and at least two sections have another number of columns than at 390 (three sections or more measured). [round] `desktop hero span` and `desktop composition: sections recomposed from 390`, from `measureLayout` at each width.
+17. **A section fits the screen.** From 1024 px wide a landing section is one screen tall or less, on a low laptop and on an ultrawide alike. Sizes that grow only with the width (`vw`) outgrow a wide, low window: bound them by both, with one unit such as `--u: min(1vw, 1.78svh)` for display type, gaps and images, and paddings in `clamp()`. Body text grows a little on very large screens. A photo that changes its crop keeps heads and hands inside (`object-position`). [round] `screens: sections fit the screen` fails over 1.15 screens, a pinned scroll scene aside; a section long on purpose (a full menu, an FAQ) is `tall-ok: <section> · <why>` in `## Gate`.
+18. **No screen of the set scrolls sideways.** [round] `screens: no sideways scroll`, with what sticks out.
 
 ## Forms, navigation, tables
 - **Forms.** Compact: one column, label above the field, no label inside the field, the keyboard set by `type` and `inputmode`, no data split across fields. Desktop: one main column, short pairs on a line (city and zip), Tab in order, Enter submits.

@@ -42,5 +42,5 @@ attributed reliably on these pages (0–4 of 7–25 sections detected); they are
 | `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | the family all five use, at the strong end (Stripe's quart, Emil's standard) |
 | `--motion-popover-*`, `--motion-dialog-*`, `--motion-toast` | 160 / 100, 240 / 160, 220 ms | Carbon, Atlassian, NN/g and `review-animations` (not measurable on public pages) |
 
-Measure again with `node .claude/tools/motion-audit.mjs <url> --measure --max 30 --out <dir>` from
+Measure again with `.claude/kit motion-audit <url> --measure --max 30 --out <dir>` from
 a repo with Playwright; the report is `<dir>/report.json`.

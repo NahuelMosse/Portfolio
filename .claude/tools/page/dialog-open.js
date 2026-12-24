@@ -1,0 +1,1 @@
+() => [...document.querySelectorAll('[role=dialog],[aria-modal=true],dialog[open]')].some((d) => { const r = d.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(d).visibility !== 'hidden'; })

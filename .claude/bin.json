@@ -1,0 +1,12 @@
+{
+  "binver": "1bc6af396b3f",
+  "repo": "NahuelMosse/dev-kit",
+  "assets": {
+    "linux-x64": "967be30f24d5aee760b2fc4ff0923247ff2c4eb60c9cb12c853ad56b78be7635",
+    "linux-arm64": "5d9fa00c907694b06998bc3ad7f4955a43be160497e9c5de2424a2e67bd06da4",
+    "darwin-x64": "3f2b417320f328ad24d3340b34eed37ec9ba273c0ccdeed80002bc666128b027",
+    "darwin-arm64": "3a46e90c73fd0479d94bf9ce728dbfc7e9b2570aa786c15c62b6ab4ad4a5e8d4",
+    "windows-x64": "88aff9b4abb8d5b8a771a1e239aebd5d99352ec314d93b0260a0c8d2959f8aa0",
+    "windows-arm64": "adc3df445d3f9a941f2b65b2fb78c2627ba0a4b7046ce0d52db5b20b18bbc944"
+  }
+}

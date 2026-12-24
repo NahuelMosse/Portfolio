@@ -1,5 +1,5 @@
 // Readability limits of the kit, as an ESLint flat-config fragment: spread it into the repo's `eslint.config.mjs`
-// (`...readability`). The gate's `lint:` line runs it. Going over a limit needs an inline `eslint-disable-next-line <rule> -- <reason>`.
+// (`...readability`); `eslint-floor.mjs` spreads it too. Going over a limit is fixed in the code: a person alone lists an exception in `.claude/lint-exceptions.json`.
 export const readability = [{
   files: ['**/*.{js,mjs,cjs,ts,tsx}'],
   ignores: ['**/*.{test,spec}.*', '**/test/**', '**/tests/**', '**/e2e/**'],

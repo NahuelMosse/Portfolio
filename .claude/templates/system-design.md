@@ -5,7 +5,7 @@ card of a repo writes it, every card that adds a surface, a store, an integratio
 (criteria P14, O14, S21; the plan declares `- System design: unchanged — <why>` when nothing changes). It does
 not repeat what lives elsewhere: decisions and alternatives are in `docs/adr/`, prices in
 `docs/technical/infra-cost.md`, deployment commands in `docs/technical/runbook.md`, rules and their checks in
-`reference/database.md` (module data) and the other topic references.
+`reference/data.md` (module data) and the other topic references.
 
 ## Context and containers (C4)
 
@@ -116,7 +116,7 @@ The taxonomy of the repo: each error type, the layer it comes from, how it is tr
 
 ## External dependencies
 
-One row per external call; it is the evidence of D8 from production. Below it (mvp), D8 is one README decision line per dependency (timeout, retry, what the user sees).
+One row per external call; it is the evidence of D8, which starts at production.
 
 | Dependency | Timeout | Retries (backoff, jitter, idempotent only) | Circuit breaker | Fallback | What happens if it fails |
 |---|---|---|---|---|---|

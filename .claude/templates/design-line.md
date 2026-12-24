@@ -41,6 +41,29 @@ what it avoids. The brief's three numbers, from 1 to 10, with a line of why: **i
 A card that asks to impress, to be shown, to look like the references of a showcase, is 8 or more;
 lowering it is a decision of the business, asked as an `AMB`.
 
+**The line and what each resource says.** One sentence: the idea the whole page follows, from
+the first screen to the footer. It names a concrete thing of this business —an object, a document,
+a place, a gesture, a number of its own— that the first screen shows at full size, never a mood
+or a set of adjectives («energetic and exact» is not a line). It is written from the business
+before the skill deals a direction; a dealt direction is taken only where it carries this line,
+and named as taken. The test of the line is the first screen at 390 without the name: someone who
+sees it can say the line back. If they could only say «a clean landing», the line is not on the
+page yet. Under it, one row per resource the page uses —the palette, each
+family, the primary button, every marquee, illustration, ornament, texture, pattern and signature
+motion—: what it says about this business, and how it follows the line. A muted palette is a
+statement too: it says what it says, or it is the default. A resource whose answer is «it looks
+designed», «the reference had one» or «the skill dealt it» leaves the page or is redrawn until it
+answers. Nothing is banned: a marquee of dotted words is right when its words are the business's
+own news; it is decoration when they are its name and a verb repeated. Each row first names the
+default —what most pages of this genre would put there—, then the choice and its reason, taken
+from a fact of this business (its material, its place, its hour, its customers), never from taste
+in general. A resource that leaves is replaced by something alive that answers, never by nothing; the nav of anchor links and its footer copy get a row too. A reason that would fit any font or colour of its kind («a grotesk, like a printed label») is no reason: the row names what this one has that the default lacks. The table is written for whoever builds the page: its reasons never become copy on it (`reference/finish.md`, 4). Three questions close the table: could this row answer another business? Is it what
+most people would make first? Does its reason fit in one sentence about this one?
+
+| Resource | The default | What it says | How it follows the line |
+|---|---|---|---|
+| palette | … | … | … |
+
 **In a showcase, two more parts:**
 
 - **The message** —who watches, what they must conclude, the three proofs— (`reference/showcase.md`).
@@ -110,7 +133,7 @@ it**: that is what keeps the product consistent and what lets the effort go into
   meeting the definition of done; if a similar one exists, that one is extended with a variant,
   with a line of what it is for. What only one feature uses stays local to it.
 - A control written by hand on a screen when the set has it, and a color, space, radius or
-  duration written by hand, are findings of `verify.mjs`.
+  duration written by hand, are findings of `kit verify`.
 
 Each component of the set has its **state matrix** (below), its **micro-interactions** (Saffer),
 its ARIA role and keyboard, and its reduced-motion version.
@@ -183,7 +206,7 @@ loading state —“Saving…”—, and the format of dates and numbers.
 ## 10. How it is extended
 
 A new value is added to the tokens with a line of what it is for, or it does not go in. A new
-component or variant goes into the set and its gallery before being used. `verify.mjs` flags every
+component or variant goes into the set and its gallery before being used. `kit verify` flags every
 color or duration written by hand in what a card adds, and `motion-audit.mjs` measures in the
 browser that every element and every state change responds.
 

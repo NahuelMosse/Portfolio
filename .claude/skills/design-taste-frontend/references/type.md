@@ -145,7 +145,7 @@ them yourself, with the ITF Free Font License beside them and a line in `CREDITS
 - Always give a fallback stack of the same broad kind (sans for sans, serif for serif).
 - In a framework, use its font loader with the same family and weights (`next/font/google` and
   `next/font/local` self-host at build time), or the self-hosted `@font-face` above.
-- `node .claude/tools/legal-check.mjs` fails a page that still loads them from a font CDN.
+- `.claude/kit legal-check` fails a page that still loads them from a font CDN.
 - After building, `inspect.mjs` reports the families that actually rendered. If it warns that a face
   did not load, the screenshots show a fallback and nothing you judge from them is real. Fix the link
   first.
