@@ -1,5 +1,5 @@
 {
-  "kit": "6.49.0",
+  "kit": "8.6.0",
   "stacks": {
     "node-ts": [".claude/stacks/node-ts.md"],
     "react-shadcn": [".claude/stacks/node-ts.md", ".claude/stacks/react-shadcn.md"],
@@ -12,14 +12,14 @@
       "modules": ["ui"], "modulesIfSignal": ["i18n"], "optInModules": [],
       "lenses": { "visual": "web" },
       "stacks": ["react-shadcn", "node-ts"],
-      "tools": ["probe", "app.mjs probe", "design-round", "asset-audit", "motion-audit", "motion-curves", "overflow", "ia-check", "axe"],
+      "tools": ["probe", "kit app probe", "design-round", "asset-audit", "motion-audit", "motion-curves", "overflow", "ia-check", "axe"],
       "agents": ["designer", "design-critic"],
       "gate": ["probe <state>:", "enter-each", "type-markup", "motion:", "overflow", "ia:"],
       "files": [
         ".claude/profiles/web.md", ".claude/agents/designer.md", ".claude/agents/design-critic.md",
-        ".claude/reference/design-refs.md", ".claude/reference/excellence.md", ".claude/reference/assets.md", ".claude/reference/3d.md", ".claude/reference/scroll-3d.md", ".claude/reference/responsive-classes.md", ".claude/reference/composition.md", ".claude/reference/cta.md", ".claude/reference/copy.md",".claude/reference/brand.md", ".claude/reference/styles.md", ".claude/reference/color.md",
+        ".claude/reference/design-refs.md", ".claude/reference/excellence.md", ".claude/reference/assets.md", ".claude/reference/3d.md", ".claude/reference/scroll-3d.md", ".claude/reference/responsive-classes.md", ".claude/reference/composition.md", ".claude/reference/cta.md", ".claude/reference/copy.md", ".claude/reference/finish.md", ".claude/reference/mock-first.md", ".claude/reference/lettering.md", ".claude/reference/codex-images.md", ".claude/reference/brand.md", ".claude/reference/styles.md", ".claude/reference/color.md",
         ".claude/tools/asset-audit.py", ".claude/tools/bot-wall.mjs", ".claude/tools/probe.mjs", ".claude/tools/design-round.mjs", ".claude/tools/design-checks.mjs", ".claude/tools/motion-curves.mjs", ".claude/tools/motion-audit.mjs",
-        ".claude/tools/overflow.mjs", ".claude/tools/ia-check.mjs", ".claude/tools/showreel.mjs",
+        ".claude/tools/overflow.mjs", ".claude/tools/screen-set.mjs", ".claude/tools/ia-check.mjs", ".claude/tools/showreel.mjs",
         ".claude/skills/motion/**", ".claude/skills/motion-audit/**"
       ],
       "mcp": { "motion": { "type": "http", "url": "https://mcp.motion.dev" } }
@@ -33,7 +33,7 @@
       "tools": ["attack", "migrations", "migrate-upgrade"],
       "agents": [],
       "gate": ["attacks:", "--common-headers", "--unique", "--fault-db", "--openapi", "--search", "migrate-upgrade:"],
-      "files": [".claude/profiles/backend.md", ".claude/tools/attack.mjs", ".claude/reference/http-defaults.md", ".claude/skills/http-attack/**"],
+      "files": [".claude/profiles/backend.md",".claude/skills/http-attack/**"],
       "mcp": {}
     },
     "flutter": {
@@ -44,7 +44,7 @@
       "stacks": [], "tools": ["flutter-gate"], "agents": ["designer"],
       "gate": ["golden <state>:", "a11y:", "motion:", "flutter-gate"],
       "files": [
-        ".claude/profiles/flutter.md", ".claude/profiles/flutter/**", ".claude/tools/flutter-gate.mjs",
+        ".claude/profiles/flutter.md", ".claude/profiles/flutter/**",
         ".claude/tools/motion-audit.mjs", ".claude/tools/motion-curves.mjs", ".claude/agents/designer.md",
         ".claude/reference/design-refs-mobile.md"
       ],
@@ -54,13 +54,22 @@
         { "from": ".claude/profiles/flutter/test-kit/kit_motion.dart", "to": "test/kit/kit_motion.dart", "package": "pubspec.yaml" }
       ],
       "mcp": {}
+    },
+    "rust": {
+      "status": "available",
+      "does": "Rust crates: clippy and fmt on the card's files, cargo test, cargo lints and layer checks over modules/<feature>/{presentation,domain,data}",
+      "modules": [], "modulesIfSignal": [], "optInModules": [],
+      "lenses": {},
+      "stacks": [], "tools": ["rust-gate"], "agents": [],
+      "gate": ["rust:"],
+      "files": [".claude/profiles/rust.md"],
+      "mcp": {}
     }
   },
   "breaking": {
-    "profiles": "the kit is a base plus profiles (web, backend, flutter): `kit.mjs profile on|off <p>` and `install.mjs --profiles`; probe, motion-curves, attack, the designer and design-refs.md come with their profile, and a card whose lens needs a profile that is off lists it in `lensesOff`",
-    "card": "specs/<card>/card.md is the single document (L1, Specs, Tasks, Gate, Log); card.snapshot.md, plan.md and the nine steps are gone",
-    "agents": "builder and judge replace implementer, conductor, inspector and reviewer; review follows risk.json",
-    "commands": "/scenarios and /validate are gone: /card, then build, the gate (verify.mjs), the plan judge at high, /close"
+    "native": "hooks and tools run the kit's native binary (`.claude/kit <tool>`, pinned by `.claude/bin.json` and downloaded on first use); where the binary answers there is no Node fallback, and docs and Gate lines call `.claude/kit <tool>`",
+    "merge": "a card's PR is merged with a merge commit: publish refuses `--squash` and `--rebase`",
+    "mvp": "grade mvp is lean: mutation, the plan judge, design rounds past the first, the critic and the attacks belong to production; dead-clicks, axe and layers are reported as info at mvp"
   },
   "grades": {
     "order": ["poc", "mvp", "production"],
@@ -72,8 +81,8 @@
         "testsFrozen": false, "designRounds": 1
       },
       "mvp": {
-        "does": "a first real use: basic security, AA where it touches, the judge, the API documented, mutation of the domain",
-        "goalTimes": 4, "capTimes": 8, "mutation": "domain", "without": []
+        "does": "a first real use: specs, tests first, the card's own tests, types and lint, basic security and AA where it touches, the API documented; mutation, HTTP attacks, the plan judge and the design critic wait for production",
+        "goalTimes": 4, "capTimes": 8, "mutation": "none", "without": ["judge", "design-critic"], "designRounds": 1
       },
       "production": {
         "does": "the whole bar",
@@ -91,26 +100,48 @@
         "data-depth": { "reason": "expand-migrate-contract, retention, keyset pagination and the data model document wait for production", "criteria": ["P4", "P7", "P10", "P11", "P12", "P13", "P14"] },
         "operations-depth": { "reason": "JSON logs, correlation, RED/USE, SLOs, alerts and the pipeline's gates wait for production", "criteria": ["O5", "O17", "O19", "O20", "O21", "O25", "O26", "O27", "O28", "O30"] },
         "interface-depth": { "reason": "the full WCAG 2.2 AA sweep, the screen reader protocol, the APG patterns, the statement and loops wait for production", "criteria": ["I14", "I15", "I16", "I17", "I25", "I33", "I34", "I35", "I36", "I37", "I38", "I39", "I40"] },
-        "documentation-depth": { "reason": "Diátaxis, business and technical docs and diagrams wait for production", "criteria": ["W2", "W3", "W4", "W10", "W11"] },
+        "documentation-depth": { "reason": "Diátaxis, business and technical docs and diagrams wait for production", "criteria": ["W2", "W3", "W4", "W10", "W11", "R4", "D8"] },
+        "mutation": { "reason": "mutation testing and the survivors it leaves wait for production", "criteria": ["T3", "E15"] },
+        "http-attacks": { "reason": "the HTTP attack battery and the flags the plan asks for it wait for production", "criteria": ["E1", "E2", "E3", "E5"] },
         "test-depth": { "reason": "the 80 % coverage gate and the repetition of model reviews wait for production", "criteria": ["T11", "A7"] }
       },
       "poc": {
         "test-order-and-freeze": { "reason": "a poc has no tests: its only validation is the capture round", "criteria": ["T1", "T2"] },
-        "mutation-and-test-depth": { "reason": "no tests, so no mutation and no test-quality bar", "criteria": ["T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T12", "T13", "O11"] },
+        "mutation-and-test-depth": { "reason": "no tests, so no mutation and no test-quality bar", "criteria": ["T4", "T5", "T6", "T7", "T8", "T9", "T10", "T12", "T13", "O11"] },
         "security-basics": { "reason": "the OWASP top-10 basics start at mvp", "criteria": ["R10", "D10", "K8", "S3", "S4", "S8", "S10", "S11", "S12", "S13", "S19", "P1", "P3", "A8"] },
         "accessibility-aa": { "reason": "accessibility AA on what is touched starts at mvp", "criteria": ["I1", "I2", "I3", "I4", "I5", "I6", "I7", "I8", "I9", "I13", "V5"] },
         "interface-patterns": { "reason": "the interaction patterns and explicit formats start at mvp", "criteria": ["I10", "I11", "I18", "I19", "I20", "I21", "I22", "I23", "I24", "I26"] },
-        "design-and-code-hygiene": { "reason": "structure, naming, dead code, resource hygiene, the full public bar and executable project constraints start at mvp", "criteria": ["D1", "D5", "D8", "K1", "K5", "K6", "K7", "K9", "K10", "K11", "K12", "A4"] },
-        "reliability-basics": { "reason": "what survives a restart, partial writes, timeouts and error branches start at mvp", "criteria": ["E1", "E2", "E3", "E5", "E6", "E8", "E13", "E15"] },
+        "design-and-code-hygiene": { "reason": "structure, naming, dead code, resource hygiene, the full public bar and executable project constraints start at mvp", "criteria": ["D1", "D5", "K1", "K5", "K6", "K7", "K9", "K10", "K11", "K12", "A4"] },
+        "reliability-basics": { "reason": "what survives a restart, partial writes, timeouts and error branches start at mvp", "criteria": ["E6", "E8", "E13"] },
         "data-basics": { "reason": "tested migrations, integrity, types and indexes start at mvp", "criteria": ["P5", "P6", "P8", "P9", "P16", "P17"] },
         "compatibility": { "reason": "real consumers, uncommon data and existing clients start at mvp", "criteria": ["C1", "C2", "C3", "C4"] },
-        "evidence-and-operability": { "reason": "README decisions, a clean-clone start, configuration, the session record, proof in real use, a test per criterion, the written plan and kept evidence start at mvp", "criteria": ["R1", "R4", "R6", "A1", "A6", "V2", "V6", "O1", "O2", "O3", "O12", "V4"] }
+        "evidence-and-operability": { "reason": "README decisions, a clean-clone start, configuration, the session record, proof in real use, a test per criterion, the written plan and kept evidence start at mvp", "criteria": ["R1", "R6", "A1", "A6", "V2", "V6", "O1", "O2", "O3", "O12", "V4"] }
       }
     }
+  },
+  "read": {
+    "does": "expert knowledge the builder reads only when its Tasks touch that layer: kit card-view prints the sections of the topics a card selects (role, then signal; at most 3 topics, ~6k tokens); a topic a module owns is skipped when that module is off; `from` is the first grade that reads it (default mvp, none at poc)",
+    "topics": {
+      "data": { "path": ".claude/reference/data.md", "sections": ["Uniqueness and constraints", "Transactions and concurrency"] },
+      "resilience-outbound": { "path": ".claude/reference/resilience.md", "sections": ["Timeouts and deadlines", "Retries"] },
+      "resilience-jobs": { "path": ".claude/reference/resilience.md", "sections": ["Jobs and queues"], "from": "production" },
+      "resilience-route": { "path": ".claude/reference/resilience.md", "sections": ["Catching and propagating", "Errors to the user"] },
+      "api-route": { "path": ".claude/reference/api.md", "sections": ["Method and status semantics", "Error body"] },
+      "domain-rule": { "path": ".claude/reference/domain.md", "sections": ["Parse at the boundary", "Invariants and the domain model"] },
+      "testing-cases": { "path": ".claude/reference/testing.md", "sections": ["4. Case design (DIS)", "5. Oracles (ORA)"] },
+      "testing-ai": { "path": ".claude/reference/testing.md", "sections": ["14. Typical mistakes of tests written by AI (IA)"] },
+      "errors-ai": { "path": ".claude/reference/resilience.md", "sections": ["AI-generated anti-patterns"] },
+      "security-authn": { "path": ".claude/reference/security.md", "sections": ["Authentication and session", "Authorization"] },
+      "security-input": { "path": ".claude/reference/security.md", "sections": ["Injection and input"] },
+      "operations-logs": { "path": ".claude/reference/operations.md", "sections": ["Logs (OBS-LOG)", "Health, shutdown and support at the edge (OBS-SAL, OBS-SUP)"] }
+    },
+    "core": { "data": ["data"], "rule": ["domain-rule", "testing-cases"], "presentation": [], "any": ["testing-ai", "errors-ai"] },
+    "bySignal": { "schema": ["data"], "data-dependency": ["data"], "http-dependency": ["resilience-outbound"], "worker": ["resilience-jobs"], "route": ["api-route", "resilience-route", "security-input"], "auth-dependency": ["security-authn"], "listen": ["operations-logs"] }
   },
   "modules": {
     "ui": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": ["i18n"], "signals": ["screen"],
+      "read": [],
       "does": "screens: visual brief, component set, accessibility, captures and the visual verdict",
       "gradeProcedures": {
         "poc": {
@@ -131,7 +162,7 @@
         ".claude/templates/components/**", "!.claude/templates/components/*.spec.mjs", "!.claude/templates/components/*.spec.mjs-snapshots/**",
         ".claude/templates/design-line.md", ".claude/templates/accessibility-statement.md",
         ".claude/commands/design-deslop.md",
-        ".claude/skills/apple-design/**", ".claude/skills/build-awwwards-quality-sites/**", ".claude/skills/cinematic-gsap-lenis-motion-system/**",
+        ".claude/skills/apple-design/**", ".claude/skills/build-awwwards-quality-sites/**", ".claude/skills/cinematic-gsap-lenis-motion-system/**", ".claude/skills/html-demo/**",
         ".claude/skills/gsap-core/**", ".claude/skills/gsap-react/**", ".claude/skills/gsap-scrolltrigger/**", ".claude/skills/gsap-plugins/**", ".claude/skills/gsap-timeline/**",
         ".claude/skills/interface-design/**", ".claude/skills/find-animation-opportunities/**", ".claude/skills/accessibility-audit/**",
         ".claude/skills/design-review/**", ".claude/skills/review-animations/**", ".claude/skills/shadcn/**",
@@ -143,6 +174,7 @@
     },
     "api": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": ["observability"], "signals": ["route", "listen", "http-dependency"],
+      "read": ["api-route", "resilience-outbound", "resilience-route"],
       "does": "HTTP surface: contract, attacks, dynamic scan, load test",
       "grades": { "poc": "off", "mvp": "on" }, "gradeNote": "the HTTP surface's security and contract start at mvp",
       "files": [".claude/templates/load-test.md"],
@@ -151,37 +183,42 @@
     },
     "data": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": ["infra"], "signals": ["schema", "data-dependency"],
+      "read": ["data"],
       "does": "stored data: migrations, indexes, integrity, least-privilege user, restore",
-      "files": [".claude/reference/database.md", ".claude/skills/migrations-safe/**"],
+      "files": [".claude/reference/data.md", ".claude/skills/migrations-safe/**"],
       "criteria": ["P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P16", "P17", "S20", "D11"],
       "cost": { "tokensPerCard": "3000-5000", "minutesPerCard": "5-15", "idleTokens": 200, "measured": false }
     },
     "infra": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": ["data"], "signals": ["infra", "cloud-dependency"],
+      "read": [],
       "does": "infrastructure: cost model, system design, queues, deployment, rollback",
       "grades": { "poc": "off", "mvp": "off" }, "gradeNote": "the cost model, system design, queues and rollback are production work",
-      "files": [".claude/reference/infrastructure.md", ".claude/templates/infra-cost.md", ".claude/templates/runbook.md"],
+      "files": [".claude/templates/infra-cost.md", ".claude/templates/runbook.md"],
       "criteria": ["O13", "O14", "O24", "O29", "E14", "W5"],
       "cost": { "tokensPerCard": "3000-6000", "minutesPerCard": "5-10", "idleTokens": 100, "measured": false }
     },
     "ci": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": [], "signals": ["ci"],
+      "read": [],
       "does": "the pipeline: same commands as the Gate, supply chain, required checks",
       "grades": { "poc": "off", "mvp": "on" }, "gradeNote": "the pipeline starts at mvp",
-      "files": [".claude/reference/ci-cd.md"],
+      "files": [],
       "criteria": ["O23", "O25", "O26", "O27", "O28", "O30", "S23"],
       "cost": { "tokensPerCard": "1000-2000", "minutesPerCard": "2-5", "idleTokens": 100, "measured": false }
     },
     "observability": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": ["api"], "signals": ["route", "listen", "worker"],
+      "read": ["operations-logs", "resilience-jobs"],
       "does": "long-lived services: correlation, health, metrics, traces, SLOs, alerts",
       "grades": { "poc": "off", "mvp": "on" }, "gradeNote": "visibility of failures starts at mvp",
-      "files": [".claude/reference/observability.md"],
+      "files": [],
       "criteria": ["O6", "O17", "O18", "O19", "O20", "O21"],
       "cost": { "tokensPerCard": "2000-4000", "minutesPerCard": "3-8", "idleTokens": 100, "measured": false }
     },
     "docs": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": [], "signals": ["docs"],
+      "read": [],
       "does": "the documentation site: Diátaxis structure, links, docs in the same diff",
       "grades": { "poc": "off", "mvp": "on" }, "gradeNote": "the documentation site starts at mvp",
       "files": [".claude/reference/documentation.md", ".claude/templates/docs.md"],
@@ -190,6 +227,7 @@
     },
     "i18n": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": ["ui"], "signals": ["i18n"], "textSignal": true,
+      "read": [],
       "does": "more than one language: catalogs, plurals, RTL, locale negotiation, translation flow",
       "grades": { "poc": "off", "mvp": "off" }, "gradeNote": "more than one language is production work",
       "files": [".claude/reference/i18n.md"],
@@ -198,6 +236,7 @@
     },
     "security-l2": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": [], "signals": ["auth-dependency"], "blocksLate": false, "optIn": true,
+      "read": [],
       "does": "ASVS level 2 matrix, for auth, sessions and payments; decided by R10, not by a signal",
       "grades": { "poc": "off", "mvp": "off" }, "gradeNote": "ASVS level 2 is production work",
       "files": [".claude/templates/asvs-level-2.md"],
@@ -206,9 +245,10 @@
     },
     "kit-dev": {
       "version": "1.0.0", "core": "^4", "requires": [], "with": [], "signals": [], "installable": false,
+      "read": [],
       "does": "the kit's own tests and experiment agents",
       "files": [
-        ".claude/tests/**", ".claude/tools/release.mjs", ".claude/agents/sdd-*.md",
+        ".claude/tests/**", ".claude/agents/sdd-*.md",
         ".claude/templates/components/*.spec.mjs", ".claude/templates/components/*.spec.mjs-snapshots/**"
       ],
       "criteria": [],

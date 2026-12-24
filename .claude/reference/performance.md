@@ -1,27 +1,20 @@
-# Performance and load testing: rules a card can meet and a reviewer can check
+# Front-end performance: rules a card can meet and a reviewer can check
 
-**When it is read:** when the card has a performance requirement, touches a hot path (the
-word `hot-path` on its line of `## Tasks`), adds a list or an endpoint that grows with the data, a front
-route, or when a release asks for the full load test. **How:** only the sections the card touches, with
-`Read` and a line range of the heading; never whole. `card.md` names the rule IDs that apply, and the
-`builder` receives those IDs and their ranges. **Tools are options, not obligations:** k6, Gatling,
-JMeter, Locust, Artillery, autocannon and wrk2 are named as options; a rule demands a property (open
-model, percentiles, a threshold that cuts the pipeline), never a tool. **[NV] marks guidance not
-verified**: a hypothesis, never the only evidence of a `meets`; **[kit convention]** marks a threshold
-that does not come from a source. The plan and report templates are `templates/load-test.md` (module api). How each
-rule is checked: `J` judgment with written evidence, `C` a command that exits 0 or not, `T` an automated
-test. Source numbers `Bn` and `Ln` are in Sources. None of the example commands or scripts was run.
+**When it is read:** when the card adds or changes a front route, a screen's loading, an interaction or an
+animation. **How:** only the sections the card touches, with `Read` and a line range of the heading; never
+whole. `card.md` names the rule IDs that apply, and the `builder` receives those IDs and their ranges.
+**[NV] marks guidance not verified**: a hypothesis, never the only evidence of a `meets`; **[kit convention]**
+marks a threshold that does not come from a source. How each rule is checked: `J` judgment with written
+evidence, `C` a command that exits 0 or not, `T` an automated test. Source numbers `Bn`, `Ln` and `FBn` are
+in Sources. None of the example commands or scripts was run.
+
+Backend latency, saturation, HTTP caching and load testing are `reference/operations.md` (Backend performance, Load testing).
 
 ## Rules that are criteria
 
 | Rule | Criterion |
 |---|---|
-| PERF-01 | R9 |
-| PERF-02, PERF-03, PERF-09, PERF-13, PERF-14, LOAD-06 | O10 |
-| PERF-04, PERF-05, PERF-06, PERF-07, PERF-10, PERF-11 | O15 |
-| PERF-08, PERF-12, LOAD-01, LOAD-02, LOAD-03, LOAD-04, LOAD-05, LOAD-07, LOAD-08, LOAD-09, LOAD-10, LOAD-11, LOAD-12, LOAD-13, LOAD-14, LOAD-15, LOAD-16, LOAD-19, LOAD-21, LOAD-22, LOAD-23, LOAD-24 | O22 |
-| LOAD-20 | O22 |
-| LOAD-25 | A1 |
+| PERF-04, PERF-05, PERF-06, PERF-07 | O15 |
 | FE-PERF-MOD-01, FE-PERF-MOD-02, FE-PERF-CAR-07, FE-PERF-JS-01, FE-PERF-INT-01, FE-PERF-INT-02, FE-PERF-INT-05, FE-PERF-CLS-01, FE-PERF-CLS-03, FE-PERF-MEM-02, FE-PERF-MED-01, FE-PERF-MED-02, FE-PERF-MED-03, FE-PERF-MED-04 | O15 |
 | FE-PERF-REN-07 | I25 |
 
@@ -29,7 +22,7 @@ The rules outside this table are judgment or guidance, with no criterion of thei
 
 ## 1. Default budgets (as ASM when the card gives none)
 
-When the card gives no number, `card.md` writes the default as an `ASM-NN` with its source (PERF-01). Where
+When the card gives no number, `card.md` writes the default as an `ASM-NN` with its source (PERF-01 in `operations.md`). Where
 a source gives an example and not a norm, it says so; the builder proposes another value with a source
 if the card justifies it.
 
@@ -43,27 +36,10 @@ if the card justifies it.
 | Critical-path JS, “JS-heavy” SPA (about 50 % JS), loaded in 3 s at p75 | 0.62 MiB or less (total 1.2 MiB or less) | B30 [V]; same compression caveat |
 | Same with a 5 s goal | JS-light 0.57 / 3.7 MiB; JS-heavy 1.15 / 2.3 MiB | B30 [V] |
 | Lighthouse | `categories:performance` of 0.9 or more as *warn*; hard assertions over CWV and bytes | B32, an example of the docs, not a norm [V] |
-| An interactive API read by a screen (p95, in the test environment, no other load) | 200 ms or less | An example of B38 (“p95 ≤ 200 ms”) and of the k6 docs [V]: an example, not a norm; coherent with the screen answering in under 1 s (B37) |
-| API: budget per layer | API 400 ms · database 150 ms · errors 1 % or less | A literal example of B38 [V]; useful as a split when the total is about 1 s |
-| Error rate under nominal load | 1 % or less (and 0 % of unhandled 5xx) | B38 [V] for the 1 %; the 0 % is the study's criterion [kit convention] |
 | An operation the user waits for (export, report) | over 1 s shows progress; over 10 s progress with an estimate or background work | B37 [V] |
-| Growth with the volume | p95 at 10x the data is at most 2 × the p95 at the requirement's data | [kit convention] (PERF-09) |
-| Runs per measurement | 3 or more in the lab (LHCI); 2 or more in a row for load | B32 [V]; Grafana k6 “run each test at least twice” (L7) [V] |
-| Resource limiting under nominal load | 70 % utilization or less | [kit convention] (Little and queueing: latency grows non-linearly near 1) |
-| Regression that fails a gate | +10 % of p95 or p99 and outside the spread between runs | [kit convention] (LOAD-23) |
-
-The per-card smoke test stays the 200-requests-per-screen script of the node-ts profile (O10): a sequential
-measure of the service time, under the O10 budget. The fixed-rate script of section 4 enters when the card
-asks for requests per second or concurrency; the full test (criterion O22) is for a release, a hot-path
-card or a volume requirement.
+| Runs per measurement | 3 or more in the lab (LHCI) | B32 [V] |
 
 ## 2. Performance (PERF)
-
-**PERF-01** — Every performance requirement has a number, a percentile, a load condition and a data volume; if the card does not give it, ask (AMB) and, if it expires, assume the default of section 1 as an ASM. · How J · criterion R9 · Check: the plan has “p95 ≤ X ms with N rows and R req/s” or the corresponding ASM · Source B38, B29.
-
-**PERF-02** — Report percentiles (p50, p95, p99) and the maximum; never averages alone; do not average percentiles across windows or instances. · How C · criterion O10 · Check: `rg -n -i "avg|average|mean" <measurement script>`: if it appears, p95/p99/max appear too. The node-ts profile's script (p95 of 200 orders) is partial: it lacks p99 and max · Source B34, B22.
-
-**PERF-03** — Measure the latency of errors together with that of successes and report the error rate of the same run. · How C · criterion O10 · Check: the report has `errors / total` and the latency includes the failed responses · Source B22.
 
 **PERF-04** — Frontend: Core Web Vitals at p75 —LCP 2.5 s or less, INP 200 ms or less, CLS 0.1 or less— measured in the field (RUM, CrUX) when there is traffic and in the lab (Lighthouse) always. · How C · criterion O15 · Check: Lighthouse CI with assertions; in the field `web-vitals` reporting to an endpoint; node-ts `npx @lhci/cli autorun` with a `lighthouserc.json`; in navigation mode it gives no INP, so Playwright with the `web-vitals` library (onLCP, onINP, onCLS with `reportAllChanges`), CPU x4 through CDP and the card's interactions is the lab measure of the node-ts profile. The lab is an approximation of the p75 of field data · Source B29.
 
@@ -73,165 +49,15 @@ card or a volume requirement.
 
 **PERF-07** — Main-thread work in chunks of 50 ms or less; nothing long and synchronous in an interaction handler. · How T · criterion O15 · Check: Playwright: a `PerformanceObserver` of `longtask` during the interaction: none above 50 ms in the card's scenario (with CPU throttling x4 to approximate the reference device) · Source B31 (RAIL).
 
-**PERF-08** — Backend: latency is measured with open load (a fixed arrival rate) when the question is “how does it behave at N req/s”; a sequential client only measures the service time with no queue. · How C · criterion O22 · Check: see LOAD-04. The 200-orders script of the node-ts profile is sequential: it measures service time, not behavior under load · Source B34, L5.
-
-**PERF-09** — Every endpoint that lists is bounded (pagination with a maximum limit) and its latency does not grow with the volume: measure with the requirement's volume and with 10x. · How T · criterion O10 · Check: a test with N and 10N rows: p95(10N) / p95(N) is 2 or less [kit convention threshold]. Intent covered by K10 and O10 (“does not degrade with more data”); the explicit 10x was missing. See DB-IDX-07 in `reference/database.md` (module data) · Source B26.
-
-**PERF-10** — HTTP responses with an explicit `Cache-Control`: hashed assets `public, max-age=31536000, immutable`; HTML and API with user data `private` or `no-store`; nothing depends on heuristics. · How T · criterion O15 · Check: a test asks for an asset, an HTML and an authenticated endpoint and checks each one's header; node-ts `expect(res.headers.get('cache-control')).toBe('private, no-store')` on the user endpoint; `immutable` is RFC 8246 [NV] · Source B36.
-
-**PERF-11** — If a response varies by a header (language, `Authorization`, encoding), declare `Vary`; never a shared cache of an authenticated response without `private`. · How T · criterion O15 · Check: the same test as PERF-10 with two users · Source B36.
-
-**PERF-12** — Under saturation the service rejects or degrades (a concurrency limit, a bounded queue, 503/429 with `Retry-After`) instead of queueing without limit. · How T · criterion O22 · Check: a stress test: above the capacity, the success rate of what is admitted is kept and memory does not grow without a ceiling · Source B26, L11.
-
-**PERF-13** — Every optimization brings a before/after measurement on the same machine, volume and runs; without a measurement the change is not accepted for performance. · How J · criterion O10 · Check: the PR shows both tables. O10 (a machine with no other load) is partial · Source B35, B38.
-
-**PERF-14** — When diagnosing, walk USE per resource (CPU, memory, disk, network, connection pool, event loop) before touching code. · How J · criterion O10 · Check: the analysis names the limiting resource and its evidence; node-ts `monitorEventLoopDelay()` of `node:perf_hooks` for event-loop saturation, `pool.waitingCount` of `pg` for the pool · Source B35.
-
-## 3. Load testing (LOAD)
-
-**Test types** (L4, L7, L15). **Smoke:** is the script working and does the system answer with minimal load (1–5 VU or a few req/s; seconds to minutes; every change, in CI). **Load (average-load):** does it meet the objectives under the expected load; it is the **baseline** (the requirement's nominal load; 5–60 min; often, per release). **Stress:** what happens above what is expected, and does it degrade in control (above the average, for instance peak × 1.5–2; 5–60 min; before production and for planned peaks). **Spike:** does it survive a sudden jump, does the autoscaling arrive, does it recover (very high, rising in seconds; minutes; public apps, events). **Soak / endurance:** do leaks or exhaustion show up over time (memory, connections, disk) (the nominal load; hours; after load passes, before big releases). **Breakpoint / capacity:** where is the limit and which resource saturates first (a rising ramp until it breaks; rarely, to plan capacity). The type is chosen by the question and declared in the plan.
-
-**Method.** (1) The objective comes from the SLO: the test verifies numbers that exist before it; with no SLO the number comes from the card or is an ASM. (2) The load model is declared: *open* (an arrival rate; users do not wait for the system to finish before arriving: how public traffic behaves) or *closed* (a fixed population that waits for the response and thinks: a worker pool or a batch client). (3) Arrival rate, think time (only in a closed model) and the scenario mix with the proportions of real use; varied input data so as not to hit the same row. (4) The database with the requirement's volume (and 10x for PERF-09) and a realistic distribution. (5) A discarded and declared warm-up. (6) A representative, isolated environment: the machine measured has no other load (O10 measured it: 84 ms alone against 589 ms with two inspections in parallel). (7) The generator outside the measured machine, or declared: if it shares the machine, the report says so and gives the generator's CPU; if it cannot be moved, the result is “could not run” for the absolute gate and “measured locally” as data. (8) At least two identical runs in a row and the spread between them reported. (9) Enough samples for the percentile: at least 10 / (1 − p) requests (p95: 200, p99: 1000, p99.9: 10,000) [kit convention derivation, NV as a norm]; it matches the 200 orders of the node-ts script for p95.
-
-**Measurement.** p50, p95, p99 and max; throughput achieved against offered (if the achieved is below the offered in an open model, the system is already saturated); the error rate of the same run with the errors' latency included; saturation (USE) per resource during the run. **Coordinated omission:** in a closed model (or with a generator that waits), when the system stalls the generator stops sending and does not record the wait of the requests that should have gone out; the high percentiles come out optimistic by orders of magnitude (L1, L2, L5). The remedy: an open model with the latency measured from the scheduled instant (wrk2, the `arrival-rate` executors of k6, Gatling's `injectOpen`, Artillery's `arrivalRate`) or the `recordValueWithExpectedInterval` correction (L3). HDR histograms record all the samples with a bounded relative error and combining runs is done by **adding histograms**, not by averaging percentiles (the combination by sum [NV] in the pages opened). **Little's law (L = λW)** is the coherence check: with 200 req/s and 50 ms each there are on average 10 in the system; a pool of 5 connections with 40 ms of use per request saturates at 125 req/s; if the report contradicts Little, the measurement is wrong (L10). **USL (Gunther):** with 6 or more points (concurrency, throughput) alpha (contention) and beta (coherence, which makes the throughput *drop*) are fitted, and N_max = √((1−α)/β) (L9). **Queues:** latency grows non-linearly as utilization approaches 1; in an M/M/1, R = S / (1 − ρ): at 50 % the response is 2× the service, at 90 % 10× (standard queueing theory, [NV] this session); hence the capacity objective is set with margin.
-
-**Tools (options).**
-
-| Tool | Script | Open model | Threshold that cuts CI | Note |
-|---|---|---|---|---|
-| k6 | JavaScript (own runtime, not Node) | yes: `constant-arrival-rate`, `ramping-arrival-rate` [V] | `thresholds` + `abortOnFail` [V] | A good default option for CI gates |
-| Gatling | Scala/Java/Kotlin (and JS/TS) | yes: `injectOpen` [V] | assertions [NV] | Detailed HTML reports |
-| JMeter | GUI/XML | “Open Model Thread Group” [V existence] | assertions/plugins [NV] | Heavy to maintain as code |
-| Locust | Python | not native: users with `wait_time`; `constant_throughput` only bounds [V] | configurable exit code [NV] | Beware of CO |
-| Artillery | YAML + JS | `arrivalRate` (VU arrivals) [V] | the `ensure` plugin, non-zero exit [V] | |
-| autocannon | Node (CLI and API) | a maximum rate with `-R` [V]; CO correction [NV] | through the API: compare results and `process.exit(1)` | Micro-benchmarks of a Node endpoint |
-| wrk2 | Lua | yes, constant rate and corrected latency [V] | not native: parse the output | wrk measures from when the request leaves and each connection waits for the response (CO); wrk2 fixes the rate and measures from the scheduled instant; the project is marked experimental [V] |
-
-### Objective and design
-
-**LOAD-01** — Every load test starts from objectives written before running it: latency percentile, maximum error rate, throughput and data volume, derived from the SLO, the card or an ASM. · How J · criterion O22 · Check: the plan (template `templates/load-test.md`, module api) has the “Objective” section with a number and an origin for each · Source L15.
-
-**LOAD-02** — Choose the type of test by the question (the types above) and do not call a smoke a “load test”. · How J · criterion O22 · Check: the plan names the type and its question · Source L4.
-
-**LOAD-03** — Declare the load model (open or closed) and justify it by how real traffic arrives; public users' traffic → open. · How J+C · criterion O22 · Check: k6 the scenario uses `constant-arrival-rate`/`ramping-arrival-rate` (`rg -n "arrival-rate" load/`); Artillery `arrivalRate`; Gatling `injectOpen` · Source L5, L18.
-
-**LOAD-04** — If the question is “latency under N req/s”, measure the latency from each request's scheduled instant (an open model or a coordinated-omission correction); a loop that waits for each response does not answer that question. · How T · criterion O22 · Check: the “CTRL+Z” test of L1: pause the server 2 s during the run (`kill -STOP <pid>; sleep 2; kill -CONT <pid>`): the reported p99 must reflect seconds, not milliseconds; if not, the generator has CO; node-ts the script of section 4; generic wrk2 `-R`, k6 *arrival-rate* · Source L1, L2, L3, L5.
-
-**LOAD-05** — The scenario mix and its proportions come from real use or the requirement, and the input data vary (ids, filters, users) so as not to measure one hot row. · How J+C · criterion O22 · Check: the script reads ids from a file or generates them at random over the seed; `rg -n "/items/1\b|id=1\b" load/` is empty · Source L15.
-
-**LOAD-06** — The database has the requirement's volume and distribution before measuring (and 10x if growth is evaluated), with the seed versioned and reproducible. · How C · criterion O10 · Check: `SELECT count(*)` of the main tables in the report; a seed script in the repo with a fixed seed · Source L15, B26 (PERF-09).
-
-**LOAD-07** — External dependencies under load are treated in a declared way: real (when the requirement is end to end and the third party allows it) or simulated with realistic latency; never an instant mock without saying so. · How J · criterion O22 · Check: the plan lists each dependency and its mode; the stub has configured latency (for instance p50 80 ms / p99 400 ms measured from the third party). D8 and E8 (timeout policy): the test must exercise it · Source L15.
-
-### Environment and execution
-
-**LOAD-08** — The environment replicates the shape of production (database type and version, pool, cache, CPU/memory limits) and the differences are declared in the report. · How J · criterion O22 · Check: the “Environment” table of the report · Source L15, `reference/ci-cd.md` (module ci) DPL-02.
-
-**LOAD-09** — The generator runs on another machine or container with its own resources; if it shares the machine, it is declared and its CPU use is reported. · How C · criterion O22 · Check: the report has “generator: host X, max CPU Y %”. If the generator passes about 80 % of CPU the run is worth nothing [kit convention threshold] · Source L8, O10 of the kit (measured).
-
-**LOAD-10** — An explicit and discarded warm-up; the measurement starts after it. · How C · criterion O22 · Check: the script or the tool has the warm-up phase with a duration; the report names it (autocannon `-W`, wrk2 calibrates at least 10 s) · Source L17, L2.
-
-**LOAD-11** — Do not measure with a misleading hot cache: if production sees cache misses (first visit, diverse keys, TTL) the test reproduces them; if measured with a hot cache, it is also reported cold. · How J · criterion O22 · Check: two rows in the report (cold/hot) or a justification of why one is enough · Source L15.
-
-**LOAD-12** — Run each test at least twice in a row, identical, and report the difference between runs; if the difference exceeds the regression to be detected, the test does not serve as a gate. · How C · criterion O22 · Check: the report has the runs separately · Source L7.
-
-**LOAD-13** — During the run observe USE of each resource (CPU, memory, event loop, database pool, network) and report which one limits. · How C+J · criterion O22 · Check: node-ts `monitorEventLoopDelay()` (`node:perf_hooks`), `process.memoryUsage()`, `pg`'s `pool.waitingCount` sampled every second; generic `pidstat`, `vmstat`, provider metrics · Source L8, L11 (capacity in resources, not in QPS).
-
-### Measurement and reading
-
-**LOAD-14** — Report p50, p95, p99, max, throughput achieved against offered and error rate; no average without percentiles next to it; never averages of percentiles. · How C · criterion O22 · Check: the report's JSON has `p50, p95, p99, max, rps_offered, rps_achieved, errors` · Source L1, L12.
-
-**LOAD-15** — The number of requests measured is enough for the percentile reported (10 / (1 − p) or more); with fewer, the percentile is not reported. · How C · criterion O22 · Check: the script computes `n >= 10 / (1 - p)` before printing each percentile. 200 requests are enough for p95, not for p99 · Source [kit convention] derivation, NV as a norm.
-
-**LOAD-16** — Errors count: the latency includes the failed responses and the error rate is a threshold of its own (1 % or less by default); a client timeout is an error, not a discarded sample. · How C · criterion O22 · Check: the script adds `!res.ok` and exceptions to `errors` and records their latency · Source L12, L15.
-
-**LOAD-17** — Check the report against Little's law (mean concurrency about throughput × mean latency); if it does not close, review the measurement before concluding. · How J · criterion none · Check: one line in the report with the calculation · Source L10.
-
-**LOAD-18** — In capacity tests measure at least 6 load levels and, if extrapolating, fit the USL and report alpha, beta and N_max; do not extrapolate linearly. · How J · criterion none · Check: a table of levels and coefficients · Source L9.
-
-**LOAD-19** — Above the capacity, the system rejects or degrades in control (429/503, a bounded queue, load shedding) and recovers when the load drops; the stress/spike test verifies it. · How T · criterion O22 · Check: a spike at 2–3× the capacity: what is admitted keeps its SLO, what is rejected answers fast with 429/503, memory does not grow without a ceiling, and after the peak the p95 returns to the baseline within N minutes · Source L11, L14.
-
-**LOAD-20** — A soak before a release that changes connection handling, cache or queues: memory, descriptors and connections at the end are about those at the start (steady state). · How C · criterion O22 · Check: sample `process.memoryUsage().heapUsed` and open connections every minute; slope about 0 in the second half · Source L4, L15, L14.
-
-### Gates and regression
-
-**LOAD-21** — The thresholds are in the script and make the pipeline fail (exit code non-zero); there is no threshold that is only read on a chart. · How C · criterion O22 · Check: k6 `thresholds`; Artillery strict `ensure`; autocannon through the API with `process.exit(1)`; the node-ts script of section 4 · Source L6, L20.
-
-**LOAD-22** — A load smoke per card that touches a hot endpoint (in CI, seconds); a full load test per release, in a dedicated environment; stress/soak/breakpoint according to risk. · How C · criterion O22 · Check: a CI job `load-smoke` on the PR; a `load-release` job scheduled or manual. The plan's `load:` line in `## Verification` is run through `once.mjs` and `required.mjs` asks for it when the File map says `hot-path` · Source L7.
-
-**LOAD-23** — Each test is compared against a saved baseline (same script, data, environment); a regression of p95 or p99 above the agreed threshold (for instance +10 % and outside the spread between runs [kit convention]) fails. · How C · criterion O22 · Check: a versioned `baseline.json` and a comparison script · Source L7, L15.
-
-**LOAD-24** — If the script, the mix, the data or the environment changes, a new baseline is created and it is not compared with the old one. · How J · criterion O22 · Check: the baseline stores the hash of the script and a description of the environment; if it differs, the comparison is skipped and declared · Source L7.
-
-**LOAD-25** — The report uses the template and declares what did not run (the three states of the kit): a test that did not run is not “passed”. · How C · criterion A1 · Check: `rg -n "Not run" specs/<card>/load-report.md` when it applies · Source the method's invariant 3.
-
-## 4. Example: an open fixed-rate load with no dependencies (node-ts)
-
-The open variant of the 200-orders script: it measures from the scheduled instant, so a pause of the server
-or of the generator itself shows in the latency (the conservative side). It enters when the card asks for
-requests per second or concurrency.
-
-```ts
-// load/open-rate.ts — node --experimental-strip-types load/open-rate.ts
-const url = process.env.TARGET_URL!;
-const rate = Number(process.env.RATE ?? 50);          // offered requests/s
-const seconds = Number(process.env.SECONDS ?? 30);
-const warmup = Number(process.env.WARMUP ?? 5);       // discarded seconds
-const p95Max = Number(process.env.P95_MS ?? 200);
-const errMax = Number(process.env.ERR_RATE ?? 0.01);
-
-const total = rate * (warmup + seconds);
-const t0 = performance.now();
-const lat: number[] = [];
-let errors = 0, measured = 0;
-
-await Promise.all(Array.from({ length: total }, async (_, i) => {
-  const scheduled = t0 + (i * 1000) / rate;
-  await new Promise((r) => setTimeout(r, Math.max(0, scheduled - performance.now())));
-  let ok = false;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-    await res.arrayBuffer();
-    ok = res.ok;
-  } catch { ok = false; }
-  if (scheduled - t0 < warmup * 1000) return;
-  measured++;
-  if (!ok) errors++;
-  lat.push(performance.now() - scheduled);
-}));
-
-lat.sort((a, b) => a - b);
-const q = (p: number) => (lat.length >= 10 / (1 - p) ? lat[Math.ceil(p * lat.length) - 1] : null);
-const elapsed = (performance.now() - t0) / 1000 - warmup;
-const report = { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: lat.at(-1),
-  offered_rps: rate, achieved_rps: measured / elapsed, error_rate: errors / measured, n: measured };
-console.log(JSON.stringify(report));
-if ((report.p95 ?? Infinity) > p95Max || report.error_rate > errMax) process.exit(1);
-```
-
-Declared limits: `achieved_rps` includes the final queue; the default connection pool of `fetch` (undici)
-[NV] may limit the concurrency; for more than a few hundred req/s or for reports with a histogram, use
-k6, wrk2 or autocannon. The k6 equivalent (generic):
-
-```js
-export const options = {
-  scenarios: { nominal: { executor: 'constant-arrival-rate', rate: 50, timeUnit: '1s',
-    duration: '5m', preAllocatedVUs: 50, maxVUs: 200 } },
-  thresholds: { http_req_duration: ['p(95)<200', 'p(99)<500'], http_req_failed: ['rate<0.01'] },
-};
-```
-
-(`http_req_failed` as a built-in metric is [NV] in the pages opened.)
-
 ## 5. Front-end performance (FE-PERF)
 
 The browser runs the network, the parse, the style and layout, the script, the paint and the composite;
 everything but the network, the image decode and the compositor goes through **one main thread**, and a
 task of more than 50 ms blocks input (FB4). Reading geometry after writing styles forces the layout at that
 moment (FB26, FB27). The default is vanilla (HTML, CSS, ES modules) with `node-ts` and Playwright as the
-verification stack; React, Vue and Svelte appear as notes. What sections 1 to 4 already say is not repeated:
-the budgets are section 1, the byte budget and the field Web Vitals are PERF-04 to PERF-07, the cache is
-PERF-10 and PERF-11. **Evidence marks:** **[V]** checked in the source; **[V-exec]** checked by running it
+verification stack; React, Vue and Svelte appear as notes. What sections 1 and 2 already say is not repeated:
+the budgets are section 1, the byte budget and the field Web Vitals are PERF-04 to PERF-07, the HTTP cache is
+PERF-10 and PERF-11 in `operations.md`. **Evidence marks:** **[V]** checked in the source; **[V-exec]** checked by running it
 on a lab page with Playwright 1.63 and stable Chrome (2026-10-14: a bad page against a good one); **[NV]**
 not verified, a hypothesis and never the only evidence of a `meets`; **[NV-ej]** an example written for this
 reference and not run. Source numbers `FBn` are in Sources. **Kit** says what the method already covers

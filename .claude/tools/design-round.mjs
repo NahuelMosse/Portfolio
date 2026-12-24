@@ -2,7 +2,7 @@
 // design-round.mjs <url> --out <dir> [--steps <steps.json>] [--widths 1440x900,1280x800,1024x768,768x1024,390x844] [--gpu] [--grain baked|none] [--brand <direction.json|DESIGN.md|brand.json|card.md>] [--intent <collage|statement|grid|pinned-media|card.md>] [--kind <product|card.md>] [--scrub]
 // `--brand` reads the brand sheet (`brand.json`, the `## Brand` block of card.md, a DESIGN.md or the dealt `direction.json`): a text family
 // outside its fonts, or a primary action or page background off its colors, fails a «brand:» row. round.json records the sheet, and the
-// gate fails a round run without one (gate-checks.mjs `brand`).
+// gate fails a round run without one (the gate's `brand` check).
 // `--grain baked` (also what a card's `## Look` declares when the grain is baked into the image files) makes the grain rule pass
 // without a global layer and prints «grain: baked (declared)»; `--grain none` declares that the page has no grain (a paper texture or an image is the texture).
 // `--intent` (or the `intent:` line of the card's `## Look`) is what a section family is on purpose: under it the focal share, competing
@@ -10,6 +10,13 @@
 // `--kind product` (or `ref-kind: product` in the card's `## Look`, `--kind <card.md>`) reads the screen as a product screen, a dashboard, a list or a tool: the
 // composition ranges of a landing and the desktop hero rows give way to the PRODUCT rows (content span, card in card, row as card, hues, backdrop-filter,
 // gradients, tabular numerals; `brand-chrome: glass, gradient` in `## Look` allows the last two).
+// `--before <round.json>` (a redesign: the round of the screen being replaced, taken with the same `--kind product`) adds the row `redesign: structure changed`:
+// the layout or the component forms must have moved, not only palette and fonts.
+// `--kind presentation` (or `ref-kind: presentation` in `## Look`) reads the page as a slide deck: `--steps` is required and is the keyboard path
+// through the deck (`{ "press": "ArrowRight" }`…); each step is a slide at its final step, captured as `slide-NN` (400 ms after the key) and tested
+// for text over a canvas. The default width is 1600x900; grain, tracking, load waves, frames and the hero rows are not measured.
+// Every round, of any kind, tests DOM text boxes against what each canvas paints («text over canvas»): a canvas whose pixels cannot be read
+// (WebGL, tainted) is a «could not run» row, never 0 overlaps.
 // `--scrub` finds the pinned ranges (`position: sticky` blocks of half a viewport or more, and ScrollTrigger pins when `window.ScrollTrigger`
 // exists), captures 5 frames across each pin and the first one after it into `<dir>/<width>/scrub/`, and reports each pin length and the
 // share of the total scroll the pins take. Scrolling goes through Lenis when the page exposes it (`window.lenis`, `scrollTo(y, { immediate: true })`),
@@ -25,7 +32,7 @@
 // wait; a second one exits 2. About 2 min per site.
 // One whole capture round of a screen in a single call, so the designer spends its turns looking and fixing, not taking captures.
 // Per width it writes viewport captures, never a full page: the load at 0, 600 and 2000 ms; one per visible `section` or
-// `[data-section]`, scrolled to the top of the viewport; and, with --steps, the ones of a probe steps file (`help.mjs judge`
+// `[data-section]`, scrolled to the top of the viewport; and, with --steps, the ones of a probe steps file (`kit help judge`
 // lists the actions; `{ "scroll": "<locator>" }` and `{ "wait": <ms> }` among them; a capture after every step).
 // It measures with `page.evaluate`, against the ranges of `.claude/reference/excellence.md`: display/body ratio and display
 // line height, display and body tracking, distinct font sizes in the first viewport, grain (a `grain` or `noise` class,
@@ -44,7 +51,9 @@
 // Per width it also writes: the composition of each viewport frame (focal share, competing elements, alignment axes, elements, empty
 // share, flagged against the ranges of `design-checks.mjs`, a table per width); at 390 touch and from 1200 a dead-click sweep (every
 // link, button and pointer element is activated; no effect within 1 s, `href="#"` and an anchor to a missing id fail; captures in
-// `<dir>/<width>/dead-clicks/`); at DPR 2 the image checks (file width against shown width x 2, pasted boxes, repeated images, the LCP
+// `<dir>/<width>/dead-clicks/`; after each click it waits for the page's requests and closes an open dialog; a control the person verified
+// by hand is declared in the card's `## Gate` as `dead-click-ok: <selector> · <why>`, read from `<dir>/../../card.md`: a dead control whose
+// selector contains it moves to `sweep.accepted` with its why, and no longer fails); at DPR 2 the image checks (file width against shown width x 2, pasted boxes, repeated images, the LCP
 // image not lazy and visible at t0).
 // Output: `<dir>/round.json` with everything, a short table on stdout (each rule: value, range, pass or fail; then the captures).
 // Exit 0 whenever it ran, a failed rule included; 2 when it could not run (bad arguments, no Playwright, the URL does not answer).
@@ -61,10 +70,14 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { parseSteps } from './probe.mjs';
+import { sectionOf } from './card-doc.mjs';
+import { closeBrowser, trackBrowser } from './browser-lock.mjs';
 import { wallOf, wallMessage } from './bot-wall.mjs';
-import { DPR, FRAME_MAX, LCP_INIT, collectFonts, collectPalette, collectTextBoxes, crossWidthRows, loadBrand, loadIntent, loadProduct, measureProduct, mergePainted, paintedTexts, PASTED_MARGIN, designRows, frameFlags, frameReports, frameTable, markVisibleAtT0, measureFrame, measureImages, measureLayout, pickCta, sampleCanvases, sheetHashOf, sweepDeadClicks, sweepsWidth, typographyOf } from './design-checks.mjs';
+import { DPR, FRAME_MAX, LCP_INIT, collectFonts, collectPalette, collectTextBoxes, crossWidthRows, loadBrand, loadIntent, loadPresentation, loadProduct, measureProduct, measureTextOverCanvas, redesignRows, mergePainted, paintedTexts, PASTED_MARGIN, designRows, frameFlags, frameReports, frameTable, markVisibleAtT0, measureFrame, measureImages, measureLayout, pickCta, sampleCanvases, sheetHashOf, sweepDeadClicks, sweepsWidth, typographyOf } from './design-checks.mjs';
+import { pageFn } from './page-fn.mjs';
+import { MONITOR, SCREENS, measureScreenFit, screenRows, tallOk } from './screen-set.mjs';
 
-const USAGE = 'usage: node design-round.mjs <url> --out <dir> [--steps <steps.json>] [--widths 1440x900,1280x800,1024x768,768x1024,390x844] [--gpu] [--grain baked|none] [--cta <selector>] [--brand <direction.json|DESIGN.md|brand.json|card.md>] [--intent <name|card.md>] [--kind <product|card.md>] [--scrub]';
+const USAGE = 'usage: node design-round.mjs <url> --out <dir> [--steps <steps.json>] [--widths 1440x900,1280x800,1024x768,768x1024,390x844] [--gpu] [--grain baked|none] [--cta <selector>] [--brand <direction.json|DESIGN.md|brand.json|card.md>] [--intent <name|card.md>] [--kind <product|card.md>] [--before <round.json>] [--scrub]';
 const LOAD_MARKS = [0, 600, 2000];
 const STEP_TIMEOUT_MS = 5000;
 // Thresholds of the hero loop: a hero loop is 8 s or more (4 s when its seam is
@@ -85,78 +98,9 @@ const playwright = () => {
   return null;
 };
 
-// Runs in the page: whether the page declares a grain or noise layer. The typography comes from `collectTextBoxes` (design-checks.mjs).
-export const measure = () => ({
-  grain: !!document.querySelector('.grain, [class*="grain"], [class*="noise"]')
-    || !!document.querySelector('feTurbulence')
-    || [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /feTurbulence|url\([^)]*noise/i.test(r.cssText)); } catch { return false; } })
-    || [...document.querySelectorAll('[style]')].some((e) => /url\([^)]*noise/i.test(e.getAttribute('style'))),
-});
+export const measure = pageFn('measure-grain');
 
-// Runs in the page: what `responsive-classes.md` asks of the window class. Same-origin style sheets only.
-export const measureResponsive = () => {
-  const vw = innerWidth; const vh = innerHeight;
-  const shown = (el) => {
-    const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0';
-  };
-  const label = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].slice(0, 2).join('.')}` : ''}`;
-  const rectOf = (el) => el.getBoundingClientRect();
-  const size = (el) => `${label(el)} ${Math.round(rectOf(el).width)}x${Math.round(rectOf(el).height)}`;
-  // Inline links inside running text are exempt from the target size (WCAG 2.5.8).
-  const interactive = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [tabindex]:not([tabindex="-1"])')]
-    .filter((el) => shown(el) && !(el.tagName === 'A' && getComputedStyle(el).display === 'inline'));
-  const tapSmall = interactive.filter((el) => rectOf(el).width < 44 || rectOf(el).height < 44).map(size);
-  const clickSmall = interactive.filter((el) => rectOf(el).width <= 24 || rectOf(el).height <= 24).map(size);
-  // A card that is a button as a whole (a plan, a product) is not a control: past 64 px tall it is left out of the median.
-  const heights = interactive.filter((el) => el.matches('button, [role=button], input[type=submit], input[type=button]')).map((el) => rectOf(el).height)
-    .filter((h) => h <= 64).sort((a, b) => a - b);
-  const medianButton = heights.length ? Math.round(heights[Math.floor(heights.length / 2)]) : null;
-
-  const rules = [];
-  const walk = (list) => { for (const r of list) { rules.push(r); if (r.cssRules) walk(r.cssRules); } };
-  for (const sheet of document.styleSheets) { try { walk(sheet.cssRules); } catch { /* cross-origin sheet */ } }
-  const styled = rules.filter((r) => r.selectorText);
-  const tailsOf = (sel, pseudo) => sel.split(',').map((part) => { const i = part.lastIndexOf(pseudo); return i < 0 ? null : part.slice(i + pseudo.length).trim(); }).filter((t) => t);
-  const focusTails = new Set(styled.flatMap((r) => [':focus-within', ':focus-visible', ':focus'].flatMap((p) => tailsOf(r.selectorText, p))));
-  const hoverOnly = [];
-  for (const r of styled) {
-    if (!r.selectorText.includes(':hover') || !(r.style.display || r.style.visibility || r.style.opacity)) continue;
-    if (tailsOf(r.selectorText, ':hover').some((tail) => !focusTails.has(tail))) hoverOnly.push(r.selectorText);
-  }
-  const smallFields = [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea')]
-    .filter((el) => shown(el) && parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => `${label(el)} ${parseFloat(getComputedStyle(el).fontSize)}px`);
-  const queries = rules.filter((r) => r.media).map((r) => r.media.mediaText);
-  const minQ = queries.filter((q) => /min-width/.test(q)).length;
-  const maxQ = queries.filter((q) => /max-width/.test(q)).length;
-
-  const pinned = (el) => ['fixed', 'sticky'].includes(getComputedStyle(el).position);
-  let covered = 0;
-  for (const el of document.body.querySelectorAll('*')) {
-    if (!pinned(el) || !shown(el)) continue;
-    const r = rectOf(el);
-    const share = (Math.max(0, Math.min(r.right, vw) - Math.max(0, r.left)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(0, r.top))) / (vw * vh);
-    if (el.tagName === 'CANVAS' || el.querySelector('canvas') || share >= 0.9) continue;
-    covered += Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-  }
-  const primary = document.querySelector('[data-kit-cta]');
-  let cta = null;
-  if (primary) {
-    let fixedBottom = false;
-    for (let p = primary; p; p = p.parentElement) if (pinned(p) && rectOf(p).bottom >= vh - 4) fixedBottom = true;
-    cta = { name: size(primary), topPct: Math.round((rectOf(primary).top / vh) * 100), bottomPct: Math.round((rectOf(primary).bottom / vh) * 100), pinned: fixedBottom };
-  }
-  const bottomBar = [...document.body.querySelectorAll('*')].some((el) => pinned(el) && shown(el) && rectOf(el).bottom >= vh - 4 && rectOf(el).width >= vw * 0.8 && el.querySelectorAll('a[href], button').length >= 3);
-  const burger = interactive.find((el) => /burger|menu-toggle|nav-toggle|menu-btn|toggle-menu|menu-button|navbar-toggler/i.test(`${el.className} ${el.id}`)
-    || (el.matches('button, [role=button]') && /^(menu|menú|open menu|toggle menu|navigation)$/i.test((el.getAttribute('aria-label') || '').trim()))
-    || (el.matches('button, [role=button]') && el.hasAttribute('aria-expanded') && el.closest('header, nav') && !(el.textContent || '').trim()));
-  return {
-    width: vw, tapSmall, clickSmall, medianButton, hoverOnly, smallFields,
-    overflow: { scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth },
-    queries: { min: minQ, max: maxQ }, coveredPct: Math.min(100, Math.round((covered / (vw * vh)) * 100)), cta,
-    nav: { bottomBar, hamburger: !!burger, hamburgerLabeled: !!burger && /menu|menú/i.test((burger.textContent || '').trim()) },
-  };
-};
+export const measureResponsive = pageFn('measure-responsive');
 
 // The rules of `responsive-classes.md` that apply to the window class of the width.
 export const responsiveRules = (m) => {
@@ -186,21 +130,9 @@ export const responsiveRules = (m) => {
   return out;
 };
 
-// Runs in the page: each autoplaying looping video that shows in the first viewport.
-export const measureVideos = async () => {
-  const shown = [...document.querySelectorAll('video')].filter((v) => {
-    const r = v.getBoundingClientRect(); const cs = getComputedStyle(v);
-    return v.loop && (v.autoplay || v.hasAttribute('autoplay')) && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && cs.display !== 'none' && cs.visibility !== 'hidden';
-  });
-  const out = [];
-  for (const v of shown) {
-    if (v.readyState < 1) await new Promise((done) => { v.addEventListener('loadedmetadata', done, { once: true }); setTimeout(done, 4000); });
-    out.push({ src: v.currentSrc || v.src || v.querySelector('source')?.src || '', duration: Number.isFinite(v.duration) ? v.duration : null });
-  }
-  return out;
-};
+export const measureVideos = pageFn('measure-videos');
 
-const ffmpegOk = () => spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' }).status === 0;
+const ffmpegOk = () => spawnSync('ffmpeg', ['-version'], { encoding: 'utf8', windowsHide: true }).status === 0;
 
 // The video as a local file: a file: URL as it is, an http one downloaded (up to VIDEO_MAX_MB) into `dir`. Null when it cannot be had.
 const localCopy = async (src, dir) => {
@@ -220,9 +152,9 @@ const localCopy = async (src, dir) => {
 // Duration and seam of a video file. The seam is the jump from the last frame to the first over the median jump between
 // neighbours (64x36 gray, every decoded frame), what the eye sees when the loop restarts: one continuous shot is ~1.
 export const seamOf = (file) => {
-  const duration = Number(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }).stdout.trim()) || null;
+  const duration = Number(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8', windowsHide: true }).stdout.trim()) || null;
   if (!ffmpegOk()) return { duration, ratio: null };
-  const raw = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file, '-an', '-vf', 'scale=64:36,format=gray', '-fps_mode', 'passthrough', '-f', 'rawvideo', '-'], { timeout: 120000, maxBuffer: 1 << 29 });
+  const raw = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file, '-an', '-vf', 'scale=64:36,format=gray', '-fps_mode', 'passthrough', '-f', 'rawvideo', '-'], { timeout: 120000, maxBuffer: 1 << 29, windowsHide: true });
   const size = 64 * 36;
   const n = raw.status === 0 ? Math.floor(raw.stdout.length / size) : 0;
   if (n < 3) return { duration, ratio: null };
@@ -231,7 +163,7 @@ export const seamOf = (file) => {
   const median = steps.length % 2 ? steps[(steps.length - 1) / 2] : (steps[steps.length / 2 - 1] + steps[steps.length / 2]) / 2;
   const ratio = Math.round(mad(n - 1, 0) / Math.max(median, MEDIAN_FLOOR) * 100) / 100;
   // A montage cut inside the video (scene score over 0.3) makes the restart one more cut.
-  const scenes = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-vf', "scale=160:-2,select='gt(scene,0.3)',showinfo", '-an', '-f', 'null', '-'], { encoding: 'utf8', timeout: 120000 });
+  const scenes = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-vf', "scale=160:-2,select='gt(scene,0.3)',showinfo", '-an', '-f', 'null', '-'], { encoding: 'utf8', timeout: 120000, windowsHide: true });
   const cuts = (scenes.stderr?.match(/pts_time:/g) ?? []).length;
   return { duration, ratio, cuts };
 };
@@ -263,14 +195,7 @@ export const videoRules = async (videos, pageUrl) => {
   return out;
 };
 
-// Runs in the page: the WebGL renderer, or null without WebGL.
-const rendererOf = () => {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl');
-    const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
-    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : (gl ? gl.getParameter(gl.RENDERER) : null);
-  } catch { return null; }
-};
+const rendererOf = pageFn('webgl-renderer');
 
 // The rules of `excellence.md` that a measure decides: value, range and whether it passes.
 // A product page (`product` true) keeps the rows that hold on any screen: tracking and grain are landing rules, and grain is never required.
@@ -307,31 +232,9 @@ export const loadRules = (w, product = false) => {
   ];
 };
 
-// Runs in the page: scrolls to y through Lenis when the page exposes it, else window.scrollTo, then lets ScrollTrigger read the position.
-const scrollPath = (y) => {
-  const lenis = window.lenis || window.__lenis;
-  if (lenis && typeof lenis.scrollTo === 'function') lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
-  window.ScrollTrigger?.update?.();
-};
+const scrollPath = pageFn('scroll-path');
 
-// Runs in the page, at scroll 0: the pinned ranges in scroll px (sticky blocks of half a viewport or more, ScrollTrigger pins) and the total scroll.
-export const findPins = () => {
-  const vh = innerHeight;
-  const total = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - vh;
-  const docTop = (el) => el.getBoundingClientRect().top + scrollY;
-  const label = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].slice(0, 2).join('.')}` : ''}`;
-  const pins = [];
-  for (const t of window.ScrollTrigger?.getAll?.() ?? []) if (t.pin) pins.push({ kind: 'ScrollTrigger', label: label(t.pin), start: Math.round(t.start), end: Math.round(t.end) });
-  for (const el of document.body.querySelectorAll('*')) {
-    if (getComputedStyle(el).position !== 'sticky' || !el.parentElement) continue;
-    const h = el.getBoundingClientRect().height;
-    if (h < 0.5 * vh) continue;
-    const top = parseFloat(getComputedStyle(el).top) || 0;
-    const start = Math.round(docTop(el.parentElement) - top); const end = Math.round(docTop(el.parentElement) + el.parentElement.offsetHeight - h - top);
-    if (end - start >= 0.25 * vh) pins.push({ kind: 'sticky', label: label(el), start, end });
-  }
-  return { pins, total };
-};
+export const findPins = pageFn('find-pins');
 
 // Pure: the pins without duplicates (same range within 8 px), the 5 frames across each and the first after it, and the share of the scroll they take.
 export const scrubPlan = ({ pins, total }, vh) => {
@@ -382,7 +285,7 @@ export const sheet = async (argv) => {
   const groups = new Map();
   for (const f of files) { const w = /-(\d{3,4})-\d+\.\w+$/.exec(f)?.[1] ?? 'all'; groups.set(w, [...(groups.get(w) ?? []), f]); }
   mkdirSync(out, { recursive: true });
-  const browser = await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch());
+  const browser = trackBrowser(await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch()), { tool: 'design-round' });
   const lines = [];
   try {
     for (const [w, list] of groups) {
@@ -403,7 +306,7 @@ export const sheet = async (argv) => {
         lines.push(`${file} (${part.length} captures, width ${w})`);
       }
     }
-  } finally { await browser.close(); }
+  } finally { await closeBrowser(browser); }
   return { code: 0, message: lines.join('\n') };
 };
 
@@ -414,13 +317,7 @@ const REF_RETRY_SETTLE_MS = 8000;
 const REF_GOTO_MS = 45000;
 const REF_NAME = /^[a-z0-9]+(-[a-z0-9]+)+$/;
 const pad = (n) => String(n).padStart(2, '0');
-// The first same-origin page the site links to (header and nav first), never an anchor, a login or the page itself.
-const innerLink = () => {
-  const here = location.pathname.replace(/\/$/, '');
-  const ok = (a) => { try { const u = new URL(a.href); return u.origin === location.origin && u.pathname.replace(/\/$/, '') !== here && !/log[-_]?in|sign[-_]?(in|up)|auth/i.test(u.pathname); } catch { return false; } };
-  const links = [...document.querySelectorAll('header a[href], nav a[href]'), ...document.querySelectorAll('a[href]')];
-  return links.find(ok)?.href ?? null;
-};
+const innerLink = pageFn('inner-link');
 const openRef = async (browser, url, viewport, settle) => {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
@@ -440,7 +337,7 @@ export const capture = async (argv) => {
   const pw = playwright();
   if (!pw) return { code: 2, message: 'could not run: Playwright not found in the repo or KIT_PLAYWRIGHT_ROOT' };
   mkdirSync(out, { recursive: true });
-  const browser = await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch());
+  const browser = trackBrowser(await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch()), { tool: 'design-round' });
   const entries = []; const lines = [];
   try {
     for (const viewport of REF_VIEWPORTS) {
@@ -469,7 +366,7 @@ export const capture = async (argv) => {
       await r.context.close();
       lines.push(`${viewport.width}: ${entries.filter((e) => e.file.includes(`-${viewport.width}-`)).length} captures${inner ? ` (inner page ${new URL(inner).pathname})` : ', no inner page linked'}`);
     }
-  } finally { await browser.close(); }
+  } finally { await closeBrowser(browser); }
   const manifestFile = join(out, 'captures.json');
   let manifest = [];
   try { manifest = JSON.parse(readFileSync(manifestFile, 'utf8')); } catch { /* first reference */ }
@@ -478,16 +375,17 @@ export const capture = async (argv) => {
   const sheets = await sheet(['--sheet', out]);
   // Serial, after the captures: a browser running beside motion-audit would move its timings.
   const motionDir = mkdtempSync(join(tmpdir(), 'ref-motion-'));
-  const ma = spawnSync(process.execPath, [join(import.meta.dirname, 'motion-audit.mjs'), url, '--measure', '--frames', '--scroll-story', '--out', motionDir], { encoding: 'utf8', timeout: 240000, env: process.env });
   let motion;
-  if (existsSync(join(motionDir, 'report.json'))) {
-    const report = readFileSync(join(motionDir, 'report.json'));
-    writeFileSync(join(out, `motion-${name}.json`), report);
-    const first = !existsSync(join(out, 'motion.json'));
-    if (first) writeFileSync(join(out, 'motion.json'), report);
-    motion = `motion: ${out}/motion-${name}.json${first ? ', also motion.json' : ''}`;
-  } else motion = `motion: could not run (motion-audit exit ${ma.status}): ${(ma.stderr || ma.stdout || '').trim().split('\n')[0]}`;
-  rmSync(motionDir, { recursive: true, force: true });
+  try {
+    const ma = spawnSync(process.execPath, [join(import.meta.dirname, 'motion-audit.mjs'), url, '--measure', '--frames', '--scroll-story', '--out', motionDir], { encoding: 'utf8', timeout: 240000, env: process.env, windowsHide: true });
+    if (existsSync(join(motionDir, 'report.json'))) {
+      const report = readFileSync(join(motionDir, 'report.json'));
+      writeFileSync(join(out, `motion-${name}.json`), report);
+      const first = !existsSync(join(out, 'motion.json'));
+      if (first) writeFileSync(join(out, 'motion.json'), report);
+      motion = `motion: ${out}/motion-${name}.json${first ? ', also motion.json' : ''}`;
+    } else motion = `motion: could not run (motion-audit exit ${ma.status}): ${(ma.stderr || ma.stdout || '').trim().split('\n')[0]}`;
+  } finally { rmSync(motionDir, { recursive: true, force: true }); }
   return { code: sheets.code, message: [`${url} → ${out}/${name}-<width>-<NN>.png`, ...lines, `captures.json: ${entries.length} entries`, sheets.message, motion].join('\n') };
 };
 
@@ -497,13 +395,13 @@ const parseArgs = (argv) => {
   const gpu = args.includes('--gpu');
   if (gpu) args.splice(args.indexOf('--gpu'), 1);
   const out = take('--out'); const steps = take('--steps'); const widths = take('--widths') ?? '1440x900,1280x800,1024x768,768x1024,390x844';
-  const grainFlag = take('--grain'); const cta = take('--cta'); const brandFile = take('--brand'); const intentArg = take('--intent'); const kindArg = take('--kind');
+  const grainFlag = take('--grain'); const cta = take('--cta'); const brandFile = take('--brand'); const intentArg = take('--intent'); const kindArg = take('--kind'); const beforeArg = take('--before');
   const scrub = args.includes('--scrub');
   if (scrub) args.splice(args.indexOf('--scrub'), 1);
   const [url, ...extra] = args;
   const viewports = widths.split(',').map((v) => { const [w, h = '900'] = v.trim().split('x'); return { width: Number(w), height: Number(h) }; });
-  if (!url || extra.length || !out || (cta !== undefined && !cta) || (brandFile !== undefined && !brandFile) || (intentArg !== undefined && !intentArg) || (kindArg !== undefined && !kindArg) || (grainFlag !== undefined && !['baked', 'none'].includes(grainFlag)) || viewports.some(({ width, height }) => !(width >= 200 && width <= 3000 && height >= 200 && height <= 3000))) return { error: USAGE };
-  return { url, out: resolve(out), steps, viewports, gpu, cta, brandFile, grain: grainFlag ?? false, intentArg, kindArg, scrub };
+  if (!url || extra.length || !out || (cta !== undefined && !cta) || (brandFile !== undefined && !brandFile) || (intentArg !== undefined && !intentArg) || (kindArg !== undefined && !kindArg) || (beforeArg !== undefined && !beforeArg) || (grainFlag !== undefined && !['baked', 'none'].includes(grainFlag)) || viewports.some(({ width, height }) => !(width >= 200 && width <= 3000 && height >= 200 && height <= 3000))) return { error: USAGE };
+  return { url, out: resolve(out), steps, viewports, widthsGiven: argv.includes('--widths'), gpu, cta, brandFile, grain: grainFlag ?? false, intentArg, kindArg, beforeArg, scrub };
 };
 
 // Chromium answers «Unable to capture screenshot» when the compositor yields no frame, seen on documents tens of pages tall:
@@ -518,6 +416,58 @@ export const viewportShot = async (page, ctx, file, timeout) => {
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true });
     writeFileSync(file, Buffer.from(data, 'base64'));
   } finally { await cdp.detach().catch(() => {}); }
+};
+
+// The `dead-click-ok: <selector> · <why>` lines of the `## Gate` of a card.md text, as { selector, why }. The why is required.
+export const deadClickOk = (cardText) => (sectionOf(cardText, 'Gate') ?? '').split('\n').flatMap((line) => {
+  const m = line.match(/^\s*(?:[-*]\s*)?dead-click-ok:\s*(.+?)\s*·\s*(\S.*?)\s*$/);
+  return m ? [{ selector: m[1].replace(/^`|`$/g, ''), why: m[2] }] : [];
+});
+
+// Moves the dead controls a `dead-click-ok` line names from `sweep.dead` to `sweep.accepted`.
+export const acceptDead = (sweep, declared) => {
+  if (!sweep || !declared.length) return sweep;
+  const accepted = []; const dead = [];
+  for (const d of sweep.dead) {
+    const hit = declared.find((o) => d.selector.includes(o.selector));
+    if (hit) accepted.push({ ...d, why: hit.why }); else dead.push(d);
+  }
+  return { ...sweep, dead, accepted };
+};
+
+const ruleLine = (r) => [
+  `  ${r.pass ? (r.report ? 'info' : r.warn ? 'warn' : 'pass') : r.couldNot ? 'could not run' : 'FAIL'}  ${r.rule}: ${r.value ?? 'n/a'} (range ${r.range})${r.warn ? ' · above the lower half: out of the thumb zone' : ''}`,
+  ...(!r.pass && r.detail?.length ? r.detail.slice(0, 8).map((d) => `        ${d}`) : []),
+];
+
+// Every screen of the set, each in a page of its own: its first view captured, its sideways scroll and section heights measured.
+const measureScreens = async (browser, { url, out }, result, { product, declared }) => {
+  const dir = join(out, 'screens');
+  mkdirSync(join(dir, MONITOR), { recursive: true });
+  const sizes = [];
+  for (const key of SCREENS) {
+    const [width, height] = key.split('x').map(Number);
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: width < 700, hasTouch: width < 700 });
+    const shot = async (page, file) => { await viewportShot(page, ctx, file, 30000); result.captures.push(file); };
+    try {
+      const page = await ctx.newPage();
+      await page.goto(url, { waitUntil: 'load', timeout: 20000 });
+      await page.waitForTimeout(600);
+      const fit = await page.evaluate(measureScreenFit, { width, height });
+      await shot(page, join(dir, `${key}.png`));
+      if (key === MONITOR) {
+        const n = await page.evaluate(pageFn('mark-sections'));
+        for (let i = 0; i < n; i++) {
+          await page.locator(`[data-design-round="${i}"]`).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+          await page.waitForTimeout(500);
+          await shot(page, join(dir, key, `section-${String(i + 1).padStart(2, '0')}.png`));
+        }
+      }
+      sizes.push({ key, ...fit });
+    } catch (e) { sizes.push({ key, error: String(e.message).split('\n')[0] }); }
+    await ctx.close().catch(() => {});
+  }
+  return { sizes, rules: screenRows(sizes, { product, declared }) };
 };
 
 export const round = async (argv) => {
@@ -543,21 +493,35 @@ export const round = async (argv) => {
     if (!intent) return { code: 2, message: `--intent ${a.intentArg}: not one of collage, statement, grid, pinned-media, and no intent: line in the ## Look section` };
   }
   let look = null;
+  let deck = false;
   if (a.kindArg) {
     try { look = loadProduct(a.kindArg); } catch { look = null; }
-    if (!look) return { code: 2, message: `--kind ${a.kindArg}: not \`product\`, and no \`ref-kind: product\` line in the ## Look section` };
+    if (!look) { try { deck = loadPresentation(a.kindArg); } catch { deck = false; } }
+    if (!look && !deck) return { code: 2, message: `--kind ${a.kindArg}: not \`product\` or \`presentation\`, and no \`ref-kind: product\` or \`ref-kind: presentation\` line in the ## Look section` };
   }
+  let before = null;
+  if (a.beforeArg) {
+    try { before = JSON.parse(readFileSync(resolve(a.beforeArg), 'utf8')); } catch (e) { return { code: 2, message: `--before ${a.beforeArg}: ${e.message}` }; }
+    if (!look) return { code: 2, message: '--before needs --kind product: the shape of the screens is read by the product measure' };
+  }
+  if (deck && !steps) return { code: 2, message: 'a presentation needs --steps: the keyboard steps that reach the final step of each slide (one capture per step)' };
+  // The landing rules (tracking, grain, load waves, composition) are not a product screen's or a deck's.
+  const notLanding = !!look || deck;
+  const viewports = deck && !a.widthsGiven ? [{ width: 1600, height: 900 }] : a.viewports;
   mkdirSync(a.out, { recursive: true });
+  const cardFile = join(a.out, '..', '..', 'card.md');
+  const cardText = existsSync(cardFile) ? readFileSync(cardFile, 'utf8').replace(/\r\n?/g, '\n') : '';
+  const declaredOk = deadClickOk(cardText);
   const launchArgs = a.gpu ? (process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] : ['--enable-gpu-rasterization', '--ignore-gpu-blocklist']) : [];
-  const launch = (args) => pw.chromium.launch({ channel: 'chromium', args }).catch(() => pw.chromium.launch({ args }));
+  const launch = async (args) => trackBrowser(await pw.chromium.launch({ channel: 'chromium', args }).catch(() => pw.chromium.launch({ args })), { tool: 'design-round' });
   let browser = await launch(launchArgs);
   // The sheet the round was held to, for the gate: relative to the working directory (the repo root) when it lies inside it.
   const sheetPath = a.brandFile ? relative(process.cwd(), resolve(a.brandFile)) : null;
   const held = brand ? { file: (sheetPath.startsWith('..') || isAbsolute(sheetPath) ? resolve(a.brandFile) : sheetPath).replace(/\\/g, '/'), ...brand, sheetHash: sheetHashOf(resolve(a.brandFile)) } : null;
-  const result = { url: a.url, intent, kind: look ? 'product' : 'landing', brand: held, gpu: a.gpu, path: a.gpu ? 'gpu' : 'non-gpu', cta: {}, renderer: null, software: null, widths: {}, console: [], captures: [], load: null, motion: null };
+  const result = { url: a.url, intent, kind: look ? 'product' : deck ? 'presentation' : 'landing', brand: held, gpu: a.gpu, path: a.gpu ? 'gpu' : 'non-gpu', cta: {}, renderer: null, software: null, widths: {}, screens: null, console: [], captures: [], load: null, motion: null };
   try {
-    for (let vi = 0; vi < a.viewports.length; vi++) {
-      const { width, height } = a.viewports[vi];
+    for (let vi = 0; vi < viewports.length; vi++) {
+      const { width, height } = viewports[vi];
       const key = `${width}x${height}`;
       let ctx = null;
       try {
@@ -581,7 +545,7 @@ export const round = async (argv) => {
         const t0 = Date.now();
         let response;
         try { response = await page.goto(a.url, { waitUntil: 'commit', timeout: 20000 }); } catch (e) { await ctx.close(); return { code: 2, message: `could not run: ${a.url} does not answer (${String(e.message).split('\n')[0]})` }; }
-        for (const mark of LOAD_MARKS) {
+        for (const mark of deck ? [] : LOAD_MARKS) {
           const wait = mark - (Date.now() - t0);
           if (wait > 0) await page.waitForTimeout(wait);
           await shot(`load-${String(mark).padStart(4, '0')}ms`);
@@ -598,24 +562,27 @@ export const round = async (argv) => {
         const m = { ...await page.evaluate(measure), ...(tb?.boxes.length ? typographyOf(tb) : {}) };
         const canvas = await sampleCanvases(page, 't0+2s').catch(() => []);
         const responsive = await page.evaluate(measureResponsive);
-        result.widths[key] = { measure: m, responsive, rules: [...rulesOf(m, a.grain, !!look), ...responsiveRules(responsive), ...await videoRules(await page.evaluate(measureVideos).catch(() => []), page.url())] };
-        const sections = await page.evaluate(() => {
-          const els = [...document.querySelectorAll('section, [data-section]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'; });
-          els.forEach((e, i) => e.setAttribute('data-design-round', String(i)));
-          return els.length;
-        });
+        result.widths[key] = { measure: m, responsive, rules: [...rulesOf(m, a.grain, notLanding), ...responsiveRules(responsive), ...await videoRules(await page.evaluate(measureVideos).catch(() => []), page.url())] };
+        const textOver = [];
+        const sections = deck ? 0 : await page.evaluate(pageFn('mark-sections'));
         for (let i = 0; i < sections; i++) {
           await patient((timeout) => page.locator(`[data-design-round="${i}"]`).evaluate((el) => el.scrollIntoView({ block: 'start' }), undefined, { timeout }));
           await page.waitForTimeout(500);
           await shot(`section-${String(i + 1).padStart(2, '0')}`);
         }
-        await page.evaluate(() => { document.querySelectorAll('[data-design-round]').forEach((e) => e.removeAttribute('data-design-round')); window.scrollTo(0, 0); });
+        await page.evaluate(pageFn('clear-round-marks'));
         const layout = await page.evaluate(measureLayout).catch(() => null);
         const product = look ? await page.evaluate(measureProduct).catch(() => null) : null;
         if (steps) {
           for (const [i, step] of steps.entries()) {
             try { await runStep(page, step, a.url); } catch (e) { result.console.push({ width: key, type: 'step-error', text: `${JSON.stringify(step)}: ${String(e.message).split('\n')[0]}` }); }
-            await shot(`step-${String(i + 1).padStart(2, '0')}-${Object.keys(step)[0]}`);
+            // A deck's steps are its keyboard path: each one is a slide at its final step, captured and tested for text over a canvas.
+            if (deck) {
+              await page.waitForTimeout(400);
+              const name = `slide-${String(i + 1).padStart(2, '0')}`;
+              await shot(name);
+              textOver.push({ when: name, ...await page.evaluate(measureTextOverCanvas).catch(() => ({ canvases: 0, overlaps: [], unread: [] })) });
+            } else await shot(`step-${String(i + 1).padStart(2, '0')}-${Object.keys(step)[0]}`);
           }
         }
         const frames = []; const painted = [];
@@ -628,6 +595,7 @@ export const round = async (argv) => {
           if (fm) frames.push({ frame: f + 1, y, ...fm, flags: frameFlags(fm, width, f, look ? 'product' : intent), reported: frameReports(fm, width, f, look ? 'product' : intent) });
           painted.push(await paintedTexts(page).catch((e) => { result.console.push({ width: key, type: 'step-error', text: `painted text at y=${y}: ${String(e.message).split('\n')[0]}` }); return []; }));
           canvas.push(...await sampleCanvases(page, `after scroll to y=${y}`).catch(() => []));
+          if (!deck) textOver.push({ when: `y=${y}`, ...await page.evaluate(measureTextOverCanvas).catch(() => ({ canvases: 0, overlaps: [], unread: [] })) });
         }
         let scrub = null;
         if (a.scrub) {
@@ -671,16 +639,16 @@ export const round = async (argv) => {
             const sp = await sctx.newPage();
             await sp.goto(a.url, { waitUntil: 'load', timeout: 20000 });
             await sp.waitForTimeout(800);
-            sweep = await sweepDeadClicks(sctx, sp, a.url, { width, touch: width < 700, dir });
+            sweep = acceptDead(await sweepDeadClicks(sctx, sp, a.url, { width, touch: width < 700, dir }), declaredOk);
             await sctx.close();
           } catch (e) { result.console.push({ width: key, type: 'step-error', text: `dead-click sweep: ${String(e.message).split('\n')[0]}` }); }
         }
         Object.assign(result.widths[key], { frames, images, sweep, canvas, scrub, layout, product });
-        result.widths[key].rules.push(...designRows({ sweep, frames, width, images, palette, fonts, brand, canvas, layout, product, look }), ...scrubRows(scrub));
+        result.widths[key].rules.push(...designRows({ sweep, frames, width, images, palette, fonts, brand, canvas, layout, product, look, deck, textOver }), ...redesignRows(before?.widths?.[key]?.product?.shape, product?.shape), ...scrubRows(scrub));
       } catch (e) {
         if (!(a.gpu && result.path === 'gpu' && /timeout/i.test(`${e.name} ${e.message}`))) throw e;
         await Promise.race([ctx?.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
-        await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+        await closeBrowser(browser);
         browser = await launch([]);
         result.path = `non-gpu (fallback at ${key}: ${String(e.message).split('\n')[0].slice(0, 120)})`;
         result.renderer = null; result.software = null;
@@ -689,24 +657,27 @@ export const round = async (argv) => {
         vi--;
       }
     }
-  } finally { await browser.close(); }
-  if (!look) for (const r of crossWidthRows(result.widths)) result.widths[r.widest].rules.push(r);
+    if (!deck) result.screens = await measureScreens(browser, a, result, { product: !!look, declared: tallOk(cardText) });
+  } finally { await closeBrowser(browser); }
+  if (!notLanding) for (const r of crossWidthRows(result.widths)) result.widths[r.widest].rules.push(r);
 
   // Serial, after the viewports: motion-audit times the load waves, and a browser running beside it would move them.
   // A report left by an earlier round is deleted first, so a crashed audit is not read as this round's.
   const motionDir = join(a.out, 'motion');
   const reportFile = join(motionDir, 'report.json');
   rmSync(reportFile, { force: true });
-  const ma = spawnSync(process.execPath, [join(import.meta.dirname, 'motion-audit.mjs'), a.url, '--measure', ...(look ? ['--kind', 'product'] : []), '--out', motionDir], { encoding: 'utf8', timeout: 180000, env: process.env });
+  // A deck has no load to time: its load waves are a landing rule.
+  const ma = deck ? { status: 0, stdout: '', stderr: '' } : spawnSync(process.execPath, [join(import.meta.dirname, 'motion-audit.mjs'), a.url, '--measure', ...(look ? ['--kind', 'product'] : []), '--out', motionDir], { encoding: 'utf8', timeout: 180000, env: process.env, windowsHide: true });
   if (existsSync(reportFile)) {
     const r = JSON.parse(readFileSync(reportFile, 'utf8'));
     result.load = loadWaves(r.load ?? []);
     result.load.rules = loadRules(result.load, !!look);
     result.motion = { report: reportFile, staggerMs: r.grammar?.staggerMs ?? null };
-  } else result.motion = { error: `motion-audit did not write a report (exit ${ma.status}): ${(ma.stderr || ma.stdout || '').trim().split('\n')[0]}` };
+  } else if (deck) result.motion = { skipped: 'presentation: no load waves' };
+  else result.motion = { error: `motion-audit did not write a report (exit ${ma.status}): ${(ma.stderr || ma.stdout || '').trim().split('\n')[0]}` };
 
   writeFileSync(join(a.out, 'round.json'), JSON.stringify(result, null, 1));
-  const lines = [`design-round · ${a.url}${intent ? ` · intent: ${intent}` : ''}${look ? ' · kind: product' : ''}`, `path: ${result.path}`, `renderer: ${result.renderer ?? 'none (no WebGL)'}${result.software ? ' · SOFTWARE: motion times do not count' : ''}`];
+  const lines = [`design-round · ${a.url}${intent ? ` · intent: ${intent}` : ''}${look ? ' · kind: product' : deck ? ' · kind: presentation' : ''}`, `path: ${result.path}`, `renderer: ${result.renderer ?? 'none (no WebGL)'}${result.software ? ' · SOFTWARE: motion times do not count' : ''}`];
   for (const [key, w] of Object.entries(result.widths)) {
     lines.push(`-- ${key}`);
     const c = result.cta[key];
@@ -714,14 +685,17 @@ export const round = async (argv) => {
     for (const r of w.rules) {
       if (r.value === 'baked (declared)') lines.push('  pass  grain: baked (declared)');
       else if (r.value === 'none (declared)') lines.push('  pass  grain: none (declared)');
-      else lines.push(`  ${r.pass ? (r.report ? 'info' : r.warn ? 'warn' : 'pass') : 'FAIL'}  ${r.rule}: ${r.value ?? 'n/a'} (range ${r.range})${r.warn ? ' · above the lower half: out of the thumb zone' : ''}`);
-      if (!r.pass && r.detail?.length) lines.push(...r.detail.slice(0, 8).map((d) => `        ${d}`));
+      else lines.push(...ruleLine(r));
     }
     if (w.frames?.length) lines.push(...frameTable(w.frames));
   }
-  lines.push('-- load');
-  if (result.load) for (const r of result.load.rules) lines.push(`  ${r.pass ? 'pass' : 'FAIL'}  ${r.rule}: ${r.value} (range ${r.range})`);
-  else lines.push(`  could not measure: ${result.motion.error}`);
+  if (!deck) {
+    lines.push(`-- screens (${SCREENS.length})`);
+    for (const r of result.screens.rules) lines.push(...ruleLine(r));
+    lines.push('-- load');
+    if (result.load) for (const r of result.load.rules) lines.push(`  ${r.pass ? 'pass' : 'FAIL'}  ${r.rule}: ${r.value} (range ${r.range})`);
+    else lines.push(`  could not measure: ${result.motion.error}`);
+  }
   lines.push(`-- console: ${result.console.length} error or warning lines`);
   for (const c of result.console.slice(0, 10)) lines.push(`  [${c.width}] ${c.type}: ${c.text}`);
   lines.push(`-- captures (${result.captures.length})`, ...result.captures.map((f) => `  ${f}`), `round.json: ${join(a.out, 'round.json')}`);

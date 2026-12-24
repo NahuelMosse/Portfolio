@@ -97,5 +97,5 @@ code of those libraries is known to be copied: unknown — a line-by-line compar
 ## Rule for new ports
 
 A port enters with its upstream, its license read from the upstream's `LICENSE` file and the date it was
-read, in this table, in the same commit. A port whose license is blocked by `reference/dependencies.md`
+read, in this table, in the same commit. A port whose license is blocked by `reference/operations.md`
 (GPL, AGPL, SSPL, BUSL, non-commercial, none) does not enter.

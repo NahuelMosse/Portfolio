@@ -59,7 +59,7 @@ written but nothing verifies it; **`—`** = the method does not ask for it.
 **«Source» column:** the rule IDs of the topic references in `reference/` (`DB-*`, `OBS-*`, `SEC-*`,
 `ARQ-*`, `TDD-*`, `LANE-*`, `DOC-*`, `API-*`, `DEP-*`, `LIC-*`, `VER-*`, `INF-*`, `COST-*`, `PERF-*`,
 `LOAD-*`, `CI-*`, `CD-*`, `DPL-*`, `ERR-*`, `A11Y-*`, `UX-*`, `I18N-*`, `TEST-*`), where the rule, its
-check by stack and its sources are written, and the external source. `node .claude/tools/bar.mjs <ID>`
+check by stack and its sources are written, and the external source. `.claude/kit bar <ID>`
 prints the row; the rule is read from the reference by its ID.
 
 **Sources:** at the foot of the document. Study figures come from the source read; what the
@@ -74,11 +74,11 @@ research could not read in the source is marked “unverified”.
 | R1 | The acceptance criterion is met **in real use**, the way whoever asked for it would use it, not only in the test | A | mvp | command (gate) | ISO 25010 functional suitability |
 | R2 | Every gap in the card —what it does not say and has to be decided— is identified in writing, with its question | J | poc | command (10 questions) | SSDF PO.1.2 · Ambig-SWE |
 | R3 | Every decision on a gap picks, if it exists, the option that works with any answer, and says so | J | poc | command (gate) | own, measured |
-| R4 | The decisions that affect whoever uses or operates the product are in the README, with one `- <ID>-ASM-NN: <plain text>` line per assumption of the plan (`required.mjs` checks it) | J | mvp | prose | Google review: documentation |
+| R4 | The decisions that affect whoever uses or operates the product are in the README, with one `- <ID>-ASM-NN: <plain text>` line per assumption of the plan | J | production | prose | Google review: documentation |
 | R5 | The questions for the business can be answered without extra explanation: in the business's language, without criteria IDs, ASVS IDs or method jargon | C | poc | command (`/close` check 7) | — |
 | R6 | Every acceptance criterion has an identifiable test that proves it | C | mvp | command (tags) | SSDF PW.8.2 |
 | R7 | **Every hunk of the diff corresponds to the card**; nothing added that nobody asked for without registering it | J | poc | prose (File map) | Google small CLs · agent PRs rejected for scope |
-| R8 | The foreign defects that were seen are registered and were not touched; what the card changes of what already existed is declared | J | poc | mechanism (plan: `## Changes to existing behavior` · `out-of-scope.mjs`: an OUT does not point at what the card touched) | Microsoft playbook · OpenSpec |
+| R8 | The foreign defects that were seen are registered and were not touched; what the card changes of what already existed is declared | J | poc | mechanism (plan: `## Changes to existing behavior` · `kit out-of-scope`: an OUT does not point at what the card touched) | Microsoft playbook · OpenSpec |
 | R9 | Every non-functional requirement has a measurable value, or the default budget of `reference/performance.md` is written as an `ASM-NN`, or it is declared that it has none | J | production | prose | ISO 25010 time behavior, capacity · PERF-01 |
 | R10 | The applicable security requirements are identified, with the chosen ASVS level | J | mvp | prose | SSDF PO.1.2 |
 
@@ -93,7 +93,7 @@ research could not read in the source is marked “unverified”.
 | D5 | The same knowledge is not repeated across several modules | J | mvp | prose (stack profile) | Ousterhout: information leakage |
 | D6 | No speculative generality: no abstraction with a single use, no parameter nobody passes. **Does not count** what is injected to be able to test —the clock, the storage— nor what another criterion asks to register | J | poc | prose (ladder) | Fowler · Beck: fewest elements |
 | D7 | What exists is reused before writing something new | J | poc | prose (ladder) | SSDF PW.4 · GitClear |
-| D8 | For every external dependency there is an explicit policy —timeout, retry, what happens if it fails— in the matrix of `docs/technical/system-design.md` from production; below it, one README decision line per dependency (timeout, retry, what the user sees) | J | mvp | prose (README line · matrix) | ERR-RES-05 · ERR-RES-06 · ERR-RES-07 · ERR-RES-08 · Nygard: integration points · SRE PRR |
+| D8 | For every external dependency there is an explicit policy —timeout, retry, what happens if it fails— in the matrix of `docs/technical/system-design.md` from production; below it, one README decision line per dependency (timeout, retry, what the user sees) | J | production | prose (README line · matrix) | ERR-RES-05 · ERR-RES-06 · ERR-RES-07 · ERR-RES-08 · Nygard: integration points · SRE PRR |
 | D9 | Threat model of the feature: what data it handles, what comes in, where the trust boundary is (see S21, the living document) | J | production | prose | SSDF PW.1.1 · OWASP A06 · SEC-TM-01 |
 | D10 | No secret or sensitive data travels to the client without need | A | mvp | prose | ISO 25010 confidentiality |
 | D11 | Each module owns its tables; no other module reads or writes them directly | C | production | command (stack profile) | DB-OWN-01 · DB-OWN-02 · ARQ-* · Parnas 1972 |
@@ -110,7 +110,7 @@ research could not read in the source is marked “unverified”.
 | K2 | No new problems from Sonar's quality rules in the diff, tests included | T | production | command (stack profile) | ISO 5055 · study of 302,600 agent commits |
 | K3 | Cognitive complexity of every new function under the rule's threshold | T | production | command (stack profile) | ISO 5055 maintainability |
 | K4 | Duplication in the new code under threshold, measured | T | poc | command (stack profile) | GitClear: copy-paste from 8.3% to 12.3% |
-| K5 | No dead code: new symbols with no use, what a replacement left without use, files nothing imports, commented-out code | T | mvp | gate check `dead-code` (`tools/hygiene.mjs`) · command (stack profile) | agent symbols removed within 3 days |
+| K5 | No dead code: new symbols with no use, what a replacement left without use, files nothing imports, commented-out code | T | mvp | gate check `dead-code` (`kit hygiene`; the stack's own tool answers, `kit dead-tools`: knip, vulture, the compiler with cargo-machete, staticcheck; Dart and stacks without a tool use K5's own index) · command (stack profile) | agent symbols removed within 3 days |
 | K6 | Names that say what the thing is in the domain | J | mvp | prose | Google review: naming |
 | K7 | Comments explain why, do not repeat the code or narrate the change | J | mvp | prose | Google review · Ousterhout |
 | K8 | Every input from outside is validated on entry, on the server | A | mvp | prose (stack profile) | ASVS · OWASP A05 |
@@ -123,21 +123,21 @@ research could not read in the source is marked “unverified”.
 
 | ID | Criterion | How | Grade | Today | Source |
 |---|---|---|---|---|---|
-| E1 | What the user did survives a server restart | A | mvp | prose (edges) | ISO 25010 recoverability |
-| E2 | A write cut off halfway leaves no broken data | A | mvp | prose (stack profile) | ISO 25010 fault tolerance |
-| E3 | Two operations at once on the same thing do not lose data, or the decision is written; a read-modify-write uses an optimistic version or an atomic update | A | mvp | prose (edges) | Microsoft: concurrency · DB-TX-03 |
+| E1 | What the user did survives a server restart | A | production | command (kit attack `--persist-save` / `--persist-verify` around a restart, when the card asks; plan does not require it) | ISO 25010 recoverability |
+| E2 | A write cut off halfway leaves no broken data | A | production | mechanism (plan requires `--fault-db` for a `(data)` file or migration under `contract` or `integrity`; the probe fails the write and checks the app answers and stays up) | ISO 25010 fault tolerance |
+| E3 | Two operations at once on the same thing do not lose data, or the decision is written; a read-modify-write uses an optimistic version or an atomic update | A | production | mechanism (plan requires `--unique` when a spec speaks of a unique value; the race also sends a twin that differs only in case; a read-modify-write is prose) | Microsoft: concurrency · DB-TX-03 |
 | E4 | An operation that changes state, repeated, does not duplicate it (idempotency); the idempotency key is persisted under a unique index | A | production | prose (G2: token twice) | Stripe · AWS Builders Library · DB-TX-04 |
-| E5 | An error while generating or saving answers a controlled error and the server keeps running | A | mvp | prose (stack profile) | OWASP A10:2025 |
-| E6 | No error is swallowed silently or leaks the trace to the user | C | mvp | command (C2: empty catch) | ISO 5055 · OWASP A10 |
+| E5 | An error while generating or saving answers a controlled error and the server keeps running | A | production | mechanism (plan requires `--fault-db`; the probe expects a controlled error and a process that keeps answering) | OWASP A10:2025 |
+| E6 | No error is swallowed silently or leaks the trace to the user | T | mvp | mechanism (gate `layers`, info at mvp: a catch that answers 500 and logs nothing, an empty catch, a `.catch` that drops the error) | ISO 5055 · OWASP A10 |
 | E7 | Corrupt data at startup: the app says so and stops, without overwriting | A | production | prose (stack profile) | — |
-| E8 | Every call to an external system has an explicit timeout; database: timeout to obtain a pool connection, `statement_timeout` and `lock_timeout` of the role | C | mvp | prose (stack profile) | Nygard · DB-OPS-01 · DB-OPS-02 |
-| E9 | Retries have growing waits and apply only to idempotent operations | J | production | — | Stripe · AWS · ERR-RES-03 · ERR-RES-04 |
+| E8 | Every call to an external system has an explicit timeout; database: timeout to obtain a pool connection, `statement_timeout` and `lock_timeout` of the role | T | mvp | mechanism (gate `layers`, info at mvp: each `fetch` needs its own signal, `axios` a timeout, Dart `Dio` connect and receive timeouts, Dart `http` a `.timeout(`; database timeouts are prose, stack profile) | Nygard · DB-OPS-01 · DB-OPS-02 |
+| E9 | Retries have growing waits and apply only to idempotent operations | T | production | prose (ERR-TEST-06: a fake-clock test the card writes; nothing requires it, the gate only lets a bounded backoff pass `patch`) | Stripe · AWS · ERR-RES-03 · ERR-RES-04 |
 | E10 | The common case does not force the caller to handle avoidable exceptions | J | production | — | Ousterhout · ERR-DES-01 |
 | E11 | Typed errors cross layers with a translation at each boundary; no driver or ORM error reaches the response | J | production | prose | ERR-TAX-02 · ERR-LAY-02 · RFC 9457 |
 | E12 | An error is logged once, where it is handled, and keeps its cause chain | C | production | command (stack profile) | ERR-CAP-01 · ERR-CAP-03 |
-| E13 | Global handlers for unhandled errors exist, and no promise is left unhandled | C | mvp | command (stack profile) | ERR-CAP-09 · ERR-PROC-02 |
+| E13 | Global handlers for unhandled errors exist, and no promise is left unhandled | C | mvp | command (stack profile: lint for floating promises; that global handlers exist is prose) | ERR-CAP-09 · ERR-PROC-02 |
 | E14 | Queues have a dead letter, a retry limit and an alert | J | production | prose | ERR-JOB-02 · ERR-JOB-03 · DB-TX-06 |
-| E15 | Every error branch the card adds has its test; a live mutant on an error branch fails this criterion | T | mvp | mechanism (mutate · required) | ERR-TEST-01 · ERR-TEST-03 · TDD-* |
+| E15 | Every error branch the card adds has its test; a live mutant on an error branch fails this criterion | T | production | mechanism (mutate · required) | ERR-TEST-01 · ERR-TEST-03 · TDD-* |
 | E16 | The message the user sees says what happened and what to do, carries the reference id, keeps what the user typed and is accessible | A | production | prose | ERR-UX-01 · ERR-UX-02 · ERR-UX-03 · A11Y-FRM-03 |
 
 ## T · Tests
@@ -148,12 +148,12 @@ The rules behind these criteria, with the smell detectors and the templates, are
 |---|---|---|---|---|---|
 | T1 | The card's tests were written **before** the code, by commit order | C | mvp | prose | SpecBench: tests written first · TDD-* |
 | T2 | **No test was softened** to make it pass: not edited, not skipped, not deleted. The one exception is the fast lane's replacement of a string literal, verified by the guard | T | mvp | mechanism (guard) | ImpossibleBench (arXiv 2510.20270): in Claude models more than 79% of the cheating is modifying tests · TEST-IA-07 · TEST-VIS-04 · LANE-* |
-| T3 | Mutation score over the new lines detects breakage (poc none · mvp domain files · production every file in the diff) | T | mvp | mechanism (mutate · required) | Google: Practical Mutation Testing at Scale · TEST-COB-02 · TEST-IA-10 |
+| T3 | Mutation score over the new lines (none below production; production every file in the diff) shows which behavior no test checks: a guide to survivors, not a predictor of real faults | T | production | mechanism (mutate · required) | Just 2014 · Papadakis 2018 · TEST-COB-02 · TEST-IA-10 |
 | T4 | Every test asserts behavior: no tests without assertions, no assertions that hold by themselves | C | mvp | prose (T5) | Banik et al., “All Smoke, No Alarm” (arXiv 2606.18168): 80.2% of agent test patches carry weak or no oracle signals; it measures syntactic signals, not whether the test is correct · TEST-ORA-01 · TEST-ORA-02 · TEST-ORA-05 |
 | T5 | Behavior is tested, not implementation: a refactor that does not change behavior does not break tests | J | mvp | — | Software Engineering at Google, ch. 12 · TEST-BUE-02 · TEST-DBL-04 |
 | T6 | No logic inside tests: loops, conditionals, calculations | T | mvp | mechanism (required: linter over every test in the diff, with `no-conditional-in-test`) | idem · TEST-BUE-06 |
 | T7 | Tests run in any order and in parallel with the same result | C | mvp | prose | Google: flaky tests · TEST-DET-04 · TEST-INT-02 |
-| T8 | No flaky tests: ten runs, the same result | C | mvp | — | Google: 17% of flaky cases were real bugs · TEST-DET-01 · TEST-E2E-03 |
+| T8 | No flaky tests: ten runs, the same result | C | mvp | — | Luo et al. FSE 2014 · TEST-DET-01 · TEST-E2E-03 |
 | T9 | Business rules have tests without a browser | J | mvp | prose (T2) | test pyramid · TEST-EST-01 |
 | T10 | Each of the plan's edges has its own test | C | mvp | — | own · TEST-DIS-02 · TEST-EST-04 |
 | T11 | Coverage of the new lines of 80% or more | T | production | command (stack profile) | Sonar way quality gate · TEST-COB-01 |
@@ -169,14 +169,14 @@ The rules behind these criteria, with the smell detectors and the templates, are
 | S2 | A foreign `Host`, a huge body and a method that does not apply are rejected; the host the card is used with (`localhost`, `127.0.0.1`, the shared app's) is never rejected by default | T | mvp | mechanism (attack) | ASVS |
 | S3 | No injection: parameterized queries, with an allow-list for what cannot be parameterized, output escaped according to context, no concatenating input into commands or paths | T + A | mvp | command (stack profile) | Pearce: ~40% vulnerable · Perry: 36% with SQL injection against 7% · DB-SEC-02 |
 | S4 | XSS: what the user types and comes back to the screen is escaped, on the screens the card touched | A | mvp | prose | Veracode: 86% without defense (verified, see SEC-AI-*) |
-| S5 | Access control is applied on the server, on every route and object; it is tested with another user | A | mvp | prose (stack profile) | OWASP A01 |
+| S5 | Access control is applied on the server, on every route and object; it is tested with another user | A | mvp | command (kit attack: unauthenticated and IDOR probes; the IDOR ones need `--other-header` or `--other-auth-env`, without them `not-run:idor` is suppressed) | OWASP A01 |
 | S6 | Values another program would execute —formulas in a CSV— are neutralized without breaking legitimate data | A | production | prose (edges) | OWASP CSV injection · measured |
 | S7 | CSP, `nosniff`, and `no-store` on responses with personal data | C | production | prose (stack profile) | OWASP A02:2025 |
 | S8 | A result message cannot be produced without the action | A | mvp | prose (edges) | measured |
 | S9 | No secrets in the code, the configuration or the history | T | poc | command (stack profile) | 81.1% of agent credentials undetected |
 | S10 | **Every new dependency exists in the registry**, has reasonable age, downloads and repo, and is needed | C | mvp | command (stack profile) | 19.7% of packages invented; 43% repeat |
 | S11 | The dependencies have no known vulnerabilities and are pinned by lockfile | T | mvp | command (stack profile) | OWASP A03:2025 |
-| S12 | Licenses of what is new —dependencies, fonts, icons, images, copied fragments— are within the default list of `reference/dependencies.md` or the repo's own | T | mvp | command (stack profile) | SSDF · LIC-* |
+| S12 | Licenses of what is new —dependencies, fonts, icons, images, copied fragments— are within the default list of `reference/operations.md` or the repo's own | T | mvp | command (stack profile) | SSDF · LIC-* |
 | S13 | Cryptography uses standard algorithms; passwords with bcrypt or argon2 | T | mvp | — | Pearce: CWE-522 |
 | S14 | Security events —access denied, rejection— are logged without personal data | C | production | — | OWASP A09 |
 | S15 | ASVS matrix answered for the chapters the card touches | J | production | prose (stack profile) | ASVS 5.0 |
@@ -253,11 +253,11 @@ Prioritized with the WebAIM Million 2026: 96% of errors fall in the first six.
 
 | ID | Criterion | How | Grade | Today | Source |
 |---|---|---|---|---|---|
-| I1 | Text contrast 4.5:1, or 3:1 for large text | T | mvp | prose (stack profile) | WCAG 1.4.3 · 83.9% of pages fail · A11Y-COL-01 |
-| I2 | Every informative image has alternative text | T | mvp | prose (stack profile) | WCAG 1.1.1 · 53.1% · A11Y-SEM-07 |
-| I3 | Every field has an associated label | T | mvp | prose (stack profile) | WCAG 1.3.1/4.1.2 · 51% · A11Y-FRM-01 |
-| I4 | No empty link or button | T | mvp | prose (stack profile) | WCAG 2.4.4/4.1.2 · 46.3% · A11Y-SEM-02 |
-| I5 | The page declares the language | T | mvp | prose (stack profile) | WCAG 3.1.1 · A11Y-SEM-06 · I18N-NEG-03 |
+| I1 | Text contrast 4.5:1, or 3:1 for large text | T | mvp | prose (stack profile) · axe, info at mvp | WCAG 1.4.3 · 83.9% of pages fail · A11Y-COL-01 |
+| I2 | Every informative image has alternative text | T | mvp | prose (stack profile) · axe, info at mvp | WCAG 1.1.1 · 53.1% · A11Y-SEM-07 |
+| I3 | Every field has an associated label | T | mvp | prose (stack profile) · axe, info at mvp | WCAG 1.3.1/4.1.2 · 51% · A11Y-FRM-01 |
+| I4 | No empty link or button | T | mvp | prose (stack profile) · axe, info at mvp | WCAG 2.4.4/4.1.2 · 46.3% · A11Y-SEM-02 |
+| I5 | The page declares the language | T | mvp | prose (stack profile) · axe, info at mvp | WCAG 3.1.1 · A11Y-SEM-06 · I18N-NEG-03 |
 | I6 | Everything is operated by keyboard, in logical order, with visible focus | A | mvp | prose (stack profile) | WCAG 2.1.1/2.4.7 · A11Y-KBD-01 |
 | I7 | Errors are announced and tied to the field; help on the expected format | A | mvp | prose (stack profile) | WCAG 3.3.1/3.3.2/4.1.3 · A11Y-FRM-03 |
 | I8 | Touch targets of 24 × 24 px or more | A | mvp | prose (stack profile) | WCAG 2.5.8 · A11Y-RSP-04 |
@@ -265,7 +265,7 @@ Prioritized with the WebAIM Million 2026: 96% of errors fall in the first six.
 | I10 | After an action, the screen comes back as it was: search, filter, focus | A | mvp | prose (edges) | measured in CLI-11 · A11Y-KBD-06 |
 | I11 | A resource that does not exist gives 404 on the new screens | A | mvp | prose (edges) | measured in CLI-11 |
 | I12 | The texts are clear for whoever uses the screen | J | poc | prose | ISO 25010 self-descriptiveness · A11Y-DOC-04 |
-| I13 | No text overflows at its real length or with pseudo-localization, at 320, 390 and 1280 px | C | mvp | command (overflow.mjs) | A11Y-RSP-02 · I18N-LAY-01 · LANE-* |
+| I13 | No text overflows at its real length or with pseudo-localization, at 320, 390, 768, 1280, 1440 and 1920 px, no word breaks mid-word, no small mark is clipped, and none sits over what a canvas or an SVG paints | C | mvp | command (overflow.mjs) | A11Y-RSP-02 · I18N-LAY-01 · LANE-* |
 | I14 | The WCAG 2.2 AA criteria the kit did not cover: 2.4.11, 2.5.7, 3.2.6, 3.3.7, 3.3.8 | A | production | prose | A11Y-KBD-04 · A11Y-AUT-01 · WCAG 2.2 · UX-ARRASTRE-1 |
 | I15 | Manual screen reader protocol on each new screen, recorded with reader, browser and result | A | production | prose | A11Y-PRO-04 · A11Y-PRO-05 |
 | I16 | Complex components follow their APG pattern: roles, states and keyboard map, with a keyboard test per pattern | C | production | command (stack profile) | A11Y-APG-* · WAI-ARIA APG |
@@ -350,7 +350,7 @@ Prioritized with the WebAIM Million 2026: 96% of errors fall in the first six.
 ## Grades
 
 A project in `poc` wants to know whether the concept works; one in `production` already knows and needs
-a real product. The grade of the repo (`node .claude/tools/kit.mjs grade <poc|mvp|production> --reason "…"`,
+a real product. The grade of the repo (`.claude/kit grade <poc|mvp|production> --reason "…"`,
 written in `.claude/kit.json`; **production** when none is chosen) decides how much of this list is the bar.
 It only goes up, between cards; unattended nobody lowers it or chooses `poc`. Moving up prints what is now
 required and was not before: that is the debt to close.
@@ -358,18 +358,18 @@ required and was not before: that is the debt to close.
 | Grade | The bar |
 |---|---|
 | `poc` | A facade to show how it would look: presentation with mock data, minimally functional (navigation, buttons and forms answer with mock data), nothing behind. It keeps the whole requirement read and frozen, the open gaps as ASMs in `## Specs` (no round of questions), the stack, folder structure and design rules, a push of the card's branch only and no merge. Its diff brings no logic (T14). It drops tests, Tasks, Gate, mutation, the judge, the accessibility sweep, performance budgets and the modules `docs`, `i18n`, `observability`, `api`, `ci` and `infra`. The only validation is one capture round at 390 and 1440 px. The time cap is at most 2× the likely time (goal 1×). |
-| `mvp` | Adds basic security (OWASP top 10), accessibility AA on what is touched, the plan judge only when `risk.json` says high, the API documented (W8, W9), the pipeline, health and visibility of failures, and mutation of the domain only (files under `domain/` or marked `rule`, and a screen's pure `*-state.js`); cap at most 8× (goal 4×). |
+| `mvp` | Adds basic security (OWASP top 10), accessibility AA on what is touched, the API documented (W8, W9), the pipeline, health and visibility of failures. It keeps specs, tests first, the card's own tests, types and lint, the frozen-test guard and K12; mutation, the HTTP attacks, the plan judge, the design critic and the README decision lines wait for production, and dead-click, axe, `layers`, `dead-code`, `slow-code`, `boundaries`, `code-language`, `overflow` and `motion` report as info (never blocking; `public` still blocks). Cap at most 8× (goal 4×). |
 | `production` | Everything in this list. `security-l2` stays opt-in on top. |
 
 **What a grade leaves out is never removed in silence.** `modules.json` defines it —per module a `grades`
 (`{ "poc": "off" }`, default on) and in `core.byGrade` the blocks of criteria a grade leaves out, each with
-its reason— and `kit.mjs` reads it as one more source of «off», next to the modules a person turned off.
-`bar.mjs` shows the grade on top and one line `<block> · off by grade: <grade> — <reason>` for each block;
-the plan's `## Bar` copies those lines, `required.mjs` skips the checks of the criteria left out and `/close`
+its reason— and `kit kit` reads it as one more source of «off», next to the modules a person turned off.
+`kit bar` shows the grade on top and one line `<block> · off by grade: <grade> — <reason>` for each block;
+the plan's `## Bar` copies those lines, `kit required` skips the checks of the criteria left out and `/close`
 names the grade. The «Grade» column and `modules.json` say the same thing: a test compares them.
 
 The screen's machinery is graded too: a module's `gradeProcedures` name what it asks to build and the grade
-leaves out, and `bar.mjs` shows each as the same `<procedure> · off by grade: <grade> — <reason>` line.
+leaves out, and `kit bar` shows each as the same `<procedure> · off by grade: <grade> — <reason>` line.
 At `poc` a screen has no `design/line.md`, no component set copied from the templates, no `screen-audit.md`
 and one capture round, at 390 and 1440 px; at `mvp` it has the line and the capture rounds of the bar, and the set holds only the
 components the card uses; `production` asks the whole of it. **At `poc` the scope is the card's:** a signal
@@ -380,11 +380,11 @@ Criteria required at each grade (cumulative), by area:
 
 | | Criteria | poc | mvp | production |
 |---|---|---|---|---|
-| R · Requirements and scope | 10 | 5 | 9 | 10 |
-| D · Design | 15 | 2 | 6 | 15 |
+| R · Requirements and scope | 10 | 5 | 8 | 10 |
+| D · Design | 15 | 2 | 5 | 15 |
 | K · Code | 12 | 1 | 10 | 12 |
-| E · Errors and reliability | 16 | 0 | 8 | 16 |
-| T · Tests | 14 | 1 | 13 | 14 |
+| E · Errors and reliability | 16 | 0 | 3 | 16 |
+| T · Tests | 14 | 1 | 12 | 14 |
 | S · Security | 24 | 1 | 12 | 24 |
 | P · Data and privacy | 17 | 0 | 8 | 17 |
 | O · Operation and safe change | 30 | 1 | 10 | 30 |
@@ -393,38 +393,38 @@ Criteria required at each grade (cumulative), by area:
 | A · Agent failures | 9 | 4 | 8 | 9 |
 | V · Process and evidence | 7 | 3 | 7 | 7 |
 | W · Documentation | 11 | 0 | 5 | 11 |
-| **Total** | **209** | **19** | **121** | **209** |
+| **Total** | **209** | **19** | **113** | **209** |
 
 ## What this list says about the method today
 
 | | Criteria | Mechanism | Command | Prose | Not asked |
 |---|---|---|---|---|---|
-| R · Requirements and scope | 10 | 3 | 3 | 4 | 0 |
+| R · Requirements and scope | 10 | 1 | 5 | 4 | 0 |
 | D · Design | 15 | 1 | 4 | 10 | 0 |
-| K · Code | 12 | 1 | 5 | 4 | 2 |
-| E · Errors and reliability | 16 | 1 | 3 | 10 | 2 |
+| K · Code | 12 | 2 | 4 | 4 | 2 |
+| E · Errors and reliability | 16 | 6 | 3 | 6 | 1 |
 | T · Tests | 14 | 5 | 2 | 4 | 3 |
-| S · Security | 24 | 5 | 10 | 7 | 2 |
+| S · Security | 24 | 5 | 11 | 6 | 2 |
 | P · Data and privacy | 17 | 4 | 10 | 2 | 1 |
 | O · Operation and safe change | 30 | 5 | 17 | 5 | 3 |
-| I · Interaction and accessibility | 40 | 0 | 3 | 37 | 0 |
+| I · Interaction and accessibility | 40 | 0 | 4 | 36 | 0 |
 | C · Compatibility | 4 | 0 | 1 | 2 | 1 |
-| A · Agent failures | 9 | 3 | 0 | 3 | 3 |
+| A · Agent failures | 9 | 2 | 1 | 3 | 3 |
 | V · Process and evidence | 7 | 2 | 1 | 4 | 0 |
 | W · Documentation | 11 | 2 | 4 | 5 | 0 |
-| **Total** | **209** | **32** | **63** | **97** | **17** |
+| **Total** | **209** | **35** | **67** | **91** | **16** |
 
-**Only 32 of 209 criteria are secured by a mechanism.** Another 63 depend on the agent running a
-command; 97 are written and nothing verifies them; 17 the method does not ask for. The measured
+**Only 35 of 209 criteria are secured by a mechanism.** Another 67 depend on the agent running a
+command; 91 are written and nothing verifies them; 16 the method does not ask for. The measured
 runs fail precisely on the prose ones: the state after the action, the legitimate data a defense
 breaks, the request from another port. The ones that moved to mechanism —the review cap, the bar
 before the code, the attacks— stopped failing.
 
 **The path for code to come out at senior-team level the first time** is to move criteria from
 prose to mechanism, in this order:
-1. **The ones that give high failures and today are prose:** E1 to E5 —restart, cut-off write,
-   concurrency, idempotency, controlled error— and S5 —access control—. A script in the profile
-   that attacks them against the running app, as `attack.mjs` does with the origin.
+1. **The ones that give high failures and today are prose:** E4 —idempotency— and the rest of
+   group E without a probe. E1, E2, E3, E5 and S5 already are attacks against the running app
+   (`kit attack`); E4 follows the same path.
 2. **The agent ones:** A1 —no claim without its output— and A2 —nothing in the closing that is
    not in the diff—. They are the two that repeat most in the studies and the two easiest to
    enforce with a hook on the closing.

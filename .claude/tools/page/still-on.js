@@ -1,0 +1,1 @@
+(i) => { const s = document.createElement('style'); s.id = i; s.textContent = '*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}'; document.head.append(s); }

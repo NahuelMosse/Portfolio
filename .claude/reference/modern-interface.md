@@ -56,6 +56,15 @@ What a product screen starts from, with its values; a project changes a value in
 - **Light neutral by default, one accent.** Twelve OKLCH steps whose neutrals take the brand hue (a cool gray is a preset), dark as `data-theme="dark"`; the accent is three numbers (`--accent-hue`, `--accent-chroma`, `--accent-l`: the project's brand color, with muted indigo and mono as presets) and every tint, hover, text and ring derives from them in OKLCH, so 4.5:1 and 3:1 hold in both themes. The accent is the one primary action, the focus ring, the value of a control and the selection of data. In dark the page, the card and the overlay are three steps of lightness, about 6 L and 3 L apart.
 - **Type.** Defaults of a dense tool, changed in the tokens: 12 / 13 / 14 / 16 / 20 / 28, weights 400 / 500 / 600, tracking negative from 20 px up, `tabular-nums` on every number.
 
+## Redesign
+
+A request to rethink a screen or a whole app that already exists changes how it works and how it looks, never how much it does.
+
+- **Inventory first.** Before drawing, list every function of the current version from its code and its running screens: each action, datum, filter, state, setting and message, by screen. Every row says where it lives in the new version. A function leaves only when the person asked for it, and one with no place yet is a question, not a cut.
+- **The friction, named.** From the request and from using the current version: which task, from which screen, in how many steps. Each complaint of the request gets its answer drawn, and the steps are counted again after.
+- **Say what the look keeps.** If the request keeps the brand or the design system, its tokens and components are used as they are. If it asks for a new look, the new one is a whole direction (`brand.md`, `design-line.md`) with references beside it, not the old layout with another palette.
+- **Shown complete.** A mock that covers only the main path is presented as that, in the first line, with the list of what is missing. Capture the old and the new of each screen side by side; `kit design-round --before <round.json>` checks that the structure moved.
+
 ## Values
 
 **Typography** (Radix Themes; Carbon uses a 14 px base for product):
@@ -123,9 +132,11 @@ safe and reversible, with undo. Skeletons follow the delay of `ui-patterns.md` U
 **Technique, in this order:** CSS transitions —they can be interrupted and retarget from the
 current value; keyframes restart from zero— → Web Animations API → View Transitions →
 Motion or GSAP only when needed (GSAP for cinematic scroll, not for 48 hover states) → Rive for one
-signature animation. Radix for primitives in React. **Only `transform` and `opacity` for movement;
-never `transition: all`; never animate `width`, `height`, `top`, `left` or margins.** Reveal with
+signature animation. Radix for primitives in React. **Movement only as `reference/performance.md` allows
+(`transform`, `opacity`); never `transition: all`.** Reveal with
 IntersectionObserver or `animation-timeline: view()`, never with a `scroll` listener.
+
+**Every object that looks alive answers** (`finish.md`, 6): what gives nothing back to pointer, press or keys gets a response.
 
 **Life is dosed by frequency, not banned.** Products that feel alive borrow from Magic UI, Animate
 UI and Kokonut: a ripple on press, a spotlight that follows the pointer on an interactive card,

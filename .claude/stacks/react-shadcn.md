@@ -25,7 +25,7 @@ npx shadcn@latest init
 - Installed components land in `src/components/ui/` and in one folder per registry; they are the
   project's code from then on, adapted to its tokens. They are the only place a native `<button>`,
   `<input>`, `<select>`, `<table>` or `<dialog>` is written: on a screen it fails the gate (`I-catalog`),
-  and the task that builds the screen names the items it composes in `reuses:`.
+  and the task that builds the screen names the items it composes.
 - The `shadcn` skill (from shadcn-ui, loaded by itself in a repo with `components.json`) carries the
   CLI (`npx shadcn@latest search`, `docs`, `info`), the need → component table and the rules of
   composition: before writing a styled `div`, `npx shadcn@latest search` across the registries.
@@ -49,8 +49,8 @@ lint: npx eslint --no-warn-ignored {changed:js,mjs,ts,tsx,jsx}
 build: npx vite build
 scenarios: npx playwright test --project=gate
 mutate src/lib/<logic>.ts: npx vitest run src/lib/<logic>.test.ts
-motion gallery: node .claude/tools/motion-audit.mjs http://127.0.0.1:<port>/gallery --cpu 4
-showreel: node .claude/tools/showreel.mjs http://127.0.0.1:<port>/ --out specs/<card>/showreel
+motion gallery: .claude/kit motion-audit http://127.0.0.1:<port>/gallery --cpu 4
+showreel: .claude/kit showreel http://127.0.0.1:<port>/ --out specs/<card>/showreel
 budget: npx size-limit
 vitals: npm run verify:vitals
 ```
@@ -58,14 +58,14 @@ vitals: npm run verify:vitals
 `budget:` measures the initial JS per route against the budget of O15 and `vitals:` the LCP, INP and CLS
 (O15 of `stacks/node-ts.md`); both run alone, at the end, over the production build. Untested on this machine.
 
-- **Mutation only over logic with unit tests** (`src/lib/`): `mutate.mjs` refuses a browser suite.
+- **Mutation only over logic with unit tests** (`src/lib/`): `kit mutate` refuses a browser suite.
   What a component does on screen is covered by the scenarios and the gallery tests.
 - The app is served from the production build (`npx vite preview --port <port>`) for `motion-audit`,
   `showreel` and the captures; never the dev server.
 - **No timing in a scenario**: frames and milliseconds are `motion-audit --cpu 4`, alone.
 - **Stable before frozen**: the card's new scenarios run 3 times before they are frozen —
   `npx playwright test --grep "@<ID>" --repeat-each=3`, and for unit tests
-  `node .claude/tools/repeat.mjs 3 -- npx vitest run --sequence.shuffle`—; one failure is “could not run: unstable”, never frozen.
+  `.claude/kit repeat 3 -- npx vitest run --sequence.shuffle`—; one failure is “could not run: unstable”, never frozen.
 - **The expected value is written**: the spec files' ESLint block carries the `no-restricted-syntax`
   selector of `stacks/node-ts.md` (“Before committing the RED tests”) against `expect(…filter|map|reduce|sort|find…)`.
 - **Components ahead**: the catalog components the design line names are installed when the card

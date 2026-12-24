@@ -19,13 +19,14 @@ What the plan has to have:
 
 - **The order, and why that order.** Which step enables which. If two are independent, say so —
   it helps to parallelize.
-- **The modules and the libraries.** Which feature modules (`src/modules/<feature>/`, a small `shared/`) the work adds or touches, each with its layer folders (`presentation/`, `domain/`, `data/`, and `application/` for a use case that orchestrates), and the library per category it uses (persistence with migrations, dependency injection, validation, auth, HTTP client, queues): the repo's own, else the stack's default in `.claude/stacks/<stack>.md`. A top-level folder by layer or by kind (`domain/`, `screens/`, `services/`), a file outside its layer folder, or a hand-rolled ORM or container, is a defect of the plan; so is a pattern or interface with no `why-layer:` (the second variant it serves, or the test fake that needs it): drop it.
+- **The modules and the libraries.** Which feature modules (`src/modules/<feature>/`, a small `shared/`) the work adds or touches, each with its layer folders (`presentation/`, `domain/`, `data/`, and `application/` for a use case that orchestrates), and the library per category it uses (persistence with migrations, dependency injection, validation, auth, HTTP client, queues): the repo's own, else the stack's default in `.claude/stacks/<stack>.md`. A top-level folder by layer or by kind (`domain/`, `screens/`, `services/`), a file outside its layer folder, or a hand-rolled ORM or container, is a defect of the plan; so is a factory, strategy, adapter or interface file with no second variant or test fake (the gate's `overdesign` fails it): drop it.
 - **The files that are touched**, with path. It is what is later compared against the diff.
 - **What can break.** What works today and depends on what you are going to change. With
   `file:line`.
 - **The real trade-offs**, with their cost. Two options and one recommendation, not five
   equivalent options.
 - **What stays out**, stated explicitly.
+- **The estimate, in minutes.** Over 3 tasks (over 3 `S#` at poc) the plan is split into parts, `### P<n> · <title>` in `## Specs`, each with at most 3 tasks, its own `S#`, tests and `### P<n>` gate block, and depending only on earlier parts; a task belongs to one part, and a later part's tests go in new files. Over 180 minutes, `kit risk` refuses a card with no parts: the first line says so and the plan splits it into parts (or into cards that each close on their own); the card carries `estimate: <n> min` in `## Tasks`.
 
 **Do not inflate the plan.** If the task is three files of a CRUD, the plan is four lines. A
 fifteen-step plan for something of two is noise that nobody follows afterwards.

@@ -16,7 +16,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync, createReadStream, readdirSync, unlinkSync } from 'node:fs';
 import { resolve, join, relative, dirname, extname, sep } from 'node:path';
 import { createServer } from 'node:http';
-import { pathToFileURL } from 'node:url';
 import { Browser, sleep } from './lib/cdp.mjs';
 import { probe, frame, layout, app, colourShare, textSpacing, VITALS } from './lib/probe.mjs';
 import { judge, judgeLayout, judgeApp, APP_SKIP } from './lib/rules.mjs';
@@ -60,16 +59,6 @@ const outDir = resolve(outArg || join('.taste-skill/inspect', pageName(target)))
 // Allowances granted by the drawn direction (written by draw.mjs) apply automatically.
 for (const p of ['.taste-skill/direction.json', join(outDir, '..', 'direction.json'), join(outDir, '..', '..', 'direction.json')]) {
   if (existsSync(p)) { try { const d = JSON.parse(readFileSync(p, 'utf8')); allow = [...new Set([...allow, ...(d.allow || [])])]; if (d.kind === 'app') appMode = true; if (Array.isArray(d.scenes) && d.scenes.length) film = true; ownPictures = OWN_PICTURES.some((h) => (d.input?.have || []).includes(h)); sector = d.input?.sector || null; dealtHero = d.kind === 'app' ? null : heroExpectation(d.hero); dealtFonts = (d.input?.keep || []).includes('type') ? [] : d.kind === 'app' ? [d.style?.tokens?.font?.family].filter(Boolean) : [d.type?.display?.family, d.type?.text?.family].filter(Boolean); } catch {} break; }
-}
-// A rule waived by hand is a note for the kit (tools/kit-notes.mjs, when the skill lives inside the kit): a rule waived in
-// many cards is a rule to look at. The sheet's own allowances are the deal, not a waiver. Recording never changes the inspection.
-const waived = flag('allow', '').split(',').filter(Boolean);
-if (waived.length) {
-  try {
-    const notes = await import(pathToFileURL(join(import.meta.dirname, '..', '..', '..', 'tools', 'kit-notes.mjs')).href);
-    const ctx = await notes.contextOf(process.cwd());
-    for (const rule of waived) notes.record({ kind: 'waiver', key: `inspector:${rule}`, text: `--allow ${rule} on ${pageName(target)}`, ...ctx, once: true });
-  } catch {}
 }
 // A local file is served over http from a throwaway server on 127.0.0.1, so the browser never has to
 // open a file path (some sandboxes show Node and the browser different views of the disk) and relative
@@ -167,6 +156,8 @@ try {
     // read before the walk: the scroll below loads more and would count shifts a visitor at the top never sees
     // LCP counts from the moment the request leaves: a fresh Chrome can hold its first request for seconds while its network
     // stack starts, which is the browser and not the page
+    // a page timer due about a second after load (a late banner) must run and paint before the read, or a slow machine hides its shift
+    await page.eval(`new Promise((r) => { const due = (performance.getEntriesByType('navigation')[0]?.loadEventEnd || 0) + 1000; const wait = () => (performance.now() < due ? setTimeout(wait, 50) : requestAnimationFrame(() => setTimeout(() => r(true), 0))); wait(); })`).catch(() => {});
     const vitals = await page.eval(`(() => { const v = window.__vitals; if (!v) return null; const sent = performance.getEntriesByType('navigation')[0]?.requestStart || 0;
       return { cls: Math.round(v.cls * 1000) / 1000, lcp: v.lcp == null ? null : Math.max(0, Math.round(v.lcp - sent)), lcpTag: v.lcpTag }; })()`).catch(() => null);
 

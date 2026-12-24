@@ -29,6 +29,7 @@ the card does not answer is an `ASM` with its test.
 - An operation that can take over a second answers at once and reports its progress.
 
 ## Screen
+The instruments of each kind of screen are in its profile (`.claude/profiles/`).
 - The first view arrives with its data (the route's loader, a server component, or a prefetch in the router), never a `fetch`
   in a mount effect. Independent requests start together; a child does not wait for its parent's render to ask.
 - Split by route and by interaction (`import()` for modals, editors, charts and heavy libraries); import by name, not the
@@ -42,14 +43,10 @@ the card does not answer is an `ASM` with its test.
 - Images carry width and height, AVIF/WebP and `srcset`, lazy only below the fold, the main one eager; fonts are WOFF2,
   subset, with `font-display`.
 
-## Flutter
-- `const` widgets; `ListView.builder`/`GridView.builder` for lists; no costly work in `build()`; `setState` on the smallest
-  subtree; no `Opacity`, `saveLayer` or clips inside animations. The frame budget is in `.claude/profiles/flutter.md`.
-
-The gate's `slow-code` check (`tools/hygiene.mjs`) reads the lines a card added and fails a query or a request per iteration
+The gate's `slow-code` check (`kit hygiene`) reads the lines a card added and fails a query or a request per iteration
 (a `for`, `.map`, `.forEach`), an `await` per iteration that is not a `Promise.all`, `forEach` with an async callback, a `*Sync`
 call inside a server function, a `fetch` in a mount effect, and a `findMany`, `.objects.all()` or `SELECT` with neither a
 limit nor a filter. A line kept on purpose carries `kit-keep: <why>`; a whole file, `declared · slow-code · <file> · <why>` in
 the Log.
 
-The numbers and their sources: `.claude/reference/performance.md`.
+The numbers and their sources: `.claude/reference/performance.md` (front end) and `.claude/reference/operations.md` (backend, Backend performance).

@@ -24,6 +24,10 @@ retired-tests.spec.ts › every test kept out of the gate names its reason and i
 # replaced by e2e/retired-bulk.spec.ts (PF-8-broken-tests-and-local-paths)
 retired-list.spec.ts › every test kept out of the gate names its reason and its Log line @PF-8-S1 @PF-8-ASM-01 @PF-8-ASM-02
 
+# retired: the kit's native binary writes session records, by file name only, and tests them in the kit's own repo
+published-paths.spec.ts › a session record is written relative to the home folder @PF-8-ASM-03
+published-paths-session.spec.ts › a session record is written relative to the home folder @PF-8-ASM-03
+
 # retired: fails on main, the 1440 Cebador capture presents about 28 frames a second against its 29.67 floor
 cebador-playback.spec.ts › with the Cebador stage in view at 1440x900 and 390x844 the browser presents at least 30 new frames a second of each capture @PF-6-S1 @PF-6-S2 @PF-6-ASM-02
 

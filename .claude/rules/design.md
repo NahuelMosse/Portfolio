@@ -13,6 +13,7 @@ repo with its own design system uses it: where this rule names a font, token or 
 - Build against the `ref:` of `## Look`: copy its system (hierarchy, density, depth, motion), not its pixels.
 - The reference sets the level (quality, depth, motion, type); the composition is yours. `## Direction` names 3 layout decisions that differ from it.
 - One visual direction in two lines (tone, density, a memorable trait). One focal point per screen.
+- One line runs through the whole page, and every resource says something about the business on it: the palette, the type, the buttons, a marquee, an illustration, an ornament (`design/line.md` section 2). Nothing is banned; what is there to look designed leaves. Where the skill endorses a resource (a marquee as the loud moment, inline SVG as enough), it still answers what it says. What leaves is replaced by something alive with a reason, never by nothing: a page that lost its decoration and now feels still has failed the same rule. The nav of anchor links to the page's own sections, and its copy in the footer, is a resource with a row like the rest.
 
 ## Tokens, in one place
 - Colors, fonts, spacing, radii, shadows, easings and durations are CSS variables or the theme file. No loose value in a component.
@@ -26,7 +27,7 @@ repo with its own design system uses it: where this rule names a font, token or 
 - Hover, press, focus-visible and success each have their own response, on every button, link, field, row and switch.
 - Two or three easings with their duration, defined once: `out` 200 to 300 ms, `pop` or spring 400 to 500 ms, `inout` for large moves. No curve invented per component.
 - Micro responses 120 to 180 ms; section entries 600 ms at most; nothing over 800 ms unless the card names a scene.
-- Animate `transform`, `opacity` and color. Never `width`, `height`, `top`, `left` or `margin`.
+- Animate `transform`, `opacity` and color only (`reference/performance.md`).
 - One entry choreography per screen: elements enter in order, 40 to 80 ms apart, eight items at most per group, once and not at every scroll pass.
 - A state change is animated: open, close, success, error, an item appearing or leaving.
 - `prefers-reduced-motion: reduce` removes movement, scale, parallax and autoplay; opacity and color stay.
@@ -34,7 +35,7 @@ repo with its own design system uses it: where this rule names a font, token or 
 
 ## States and assets
 - Loading (a skeleton with the shape of the content), empty (it says why and offers the action), error (recoverable, it says what to do) and success (it confirms) are designed, never loose text.
-- Real assets: product renders, drawn SVG, real data in the mocks. Never gray boxes, `lorem`, `placeholder` URLs or placeholder emojis.
+- Real assets: product renders, photographs, generated or commissioned illustration (`reference/assets.md`), real data in the mocks; SVG for icons, diagrams and data, never an object or scene drawn with shapes. The order is the business's own media, then generated media, then a stand-in labelled as one; with none of them the page is led by type, never by a weak drawing. Never gray boxes, `lorem`, `placeholder` URLs or placeholder emojis.
 - Specific copy: «Guardar cambios», not «Enviar».
 
 ## Anti-patterns
@@ -47,4 +48,5 @@ repo with its own design system uses it: where this rule names a font, token or 
 ## After: look before you finish
 - Looking at the screen (captures, verdict against `ref:`, correction) is the `designer`'s rounds and, at grade `production`, the `design-critic`'s.
 - A public page (landing, product, pricing, post) is also built to be found: title, description, canonical, sharing cards, structured data, alt and size on images, links that name where they go, no jump while it loads. The values and what the skill's `inspect.mjs` checks are in its `references/seo.md`; a screen behind a login says `noindex` and nothing more.
+- Small pieces, gestures, stages, lines of copy, people in pictures and product screens that answer pass the checks of `reference/finish.md`.
 - If two rules collide, clarity and accessibility win over aesthetics and motion.

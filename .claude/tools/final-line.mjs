@@ -1,15 +1,17 @@
 // The fixed last line of every kit tool that is waited on through a log: `<tool>: exit <N> in <X> min`.
-// `wait.mjs` ends on it whatever `--until` says. Measured: 150 waits on a log hit their ceiling because the regex
+// `kit wait` ends on it whatever `--until` says. Measured: 150 waits on a log hit their ceiling because the regex
 // the caller guessed (`exit`, `mutants`, `Nothing`) was never written, though the tool had finished minutes before.
 // `endsWithLine(tool)` registers it for every way the process can end —process.exit, exitCode, a throw—; a kill
 // by signal writes nothing, and that is also what a wait has to learn from the ceiling.
 import { writeSync } from 'node:fs';
 
-// As the very last line, the caller's own `<tool>: exit <N>` (`; echo "gh: exit $?"`) counts too, without the minutes.
-export const FINAL_LINE = /^\S+: exit (-?\d+)(?: in \d+(?:\.\d+)? min)?$/;
+// As the very last line, the caller's own `<tool>: exit <N>` (`; echo "gh: exit $?"`) counts too, without the minutes,
+// and so does a bare `exit <N>` or `exit=<N>` (`; echo "exit $?"`). Measured: three builder waits on a cargo build,
+// a clippy and a suite that ended with `exit 0` ran to their 570 s ceiling (1.4 min, 6 s and 47 s of real work).
+export const FINAL_LINE = /^(?:\S+:\s*)?exit\s*[=:]?\s*(-?\d+)(?: in \d+(?:\.\d+)? min)?$/;
 
 // The tools that write the line (those that call `endsWithLine`).
-const TOOLS = 'verify|mutate|attack|repeat|probe|pairs|showreel|release|flutter-gate';
+export const TOOLS = 'verify|mutate|attack|repeat|probe|pairs|showreel|release|flutter-gate|rust-gate';
 const TOOL_LINE = new RegExp(`^(?:${TOOLS}): exit (-?\\d+) in \\d+(?:\\.\\d+)? min$`);
 
 // The fixed line of a log, or null. The LAST occurrence anywhere counts, not only the last line of the log: callers
@@ -27,8 +29,13 @@ export const finalLineOf = (text) => {
   return null;
 };
 
+// The first line of those same tools: `kit wait` tells a kit tool's running log from a foreign one by it, and keeps
+// waiting on the former without `--until`.
+export const START_LINE = new RegExp(`^(?:${TOOLS}|lint-floor): start$`, 'm');
+
 export const endsWithLine = (tool) => {
   const start = Date.now();
+  writeSync(1, `${tool}: start\n`);
   process.on('exit', (code) => {
     try { writeSync(1, `${tool}: exit ${code} in ${((Date.now() - start) / 60000).toFixed(1)} min\n`); } catch { /* a closed pipe */ }
   });

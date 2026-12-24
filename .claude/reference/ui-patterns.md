@@ -275,6 +275,14 @@ Choose **one**: 2 options in a form → radio (Carbon: a dropdown with 2 → rad
 
 **UX-VIDA-4** — The accessible value of an animated figure is the final one from the first frame (`aria-label` or hidden text with the final value), not the intermediate ones. · How T · criterion I25 · Check: read the figure's accessible name during the animation: it is the final value · Source B10.
 
+## Defaults of lists and collections
+
+**UX-LISTA-1** — An option list (select, combobox, filter) is sorted with the locale's collation (`localeCompare(b, locale)`, `Intl.Collator`), not by code point (`José` after `Zoe`), unless the card gives an order. · How T · Check: options `Álvaro`, `Zoe`, `Ana` render `Álvaro`, `Ana`, `Zoe` · Source the kit.
+
+**UX-LISTA-2** — A plural collection field (tags, roles, recipients, categories) accepts several values; a single-value control for it is a defect unless the card says one. · How T · Check: pick two values, save, reload: both are there · Source the kit.
+
+**UX-LISTA-3** — Items the person adds to a list keep insertion order; they are not re-sorted on render or on reload unless the card says so. · How T · Check: add `b`, then `a`: the list reads `b`, `a` after a reload · Source the kit.
+
 ## The decision trees
 
 **Which overlay?** Does the user need the page behind while using this? Yes → is it a detail/edit of a list item? Yes → a drawer / non-modal side panel (split view); no → an anchored popover (little content, 1–3 actions), on mobile a sheet. No → is it critical or does it block what the user started? Yes → a short task (one screen, two actions at most)? yes → a modal (an alert dialog if there is potential loss), no → a new page. No → information with no action → a toast / inline (no overlay); a complex flow or a large table → a new page. Always: a modal does not open another (except “Discard changes?”); one popover at a time.

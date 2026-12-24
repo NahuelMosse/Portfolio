@@ -57,16 +57,16 @@ its options; `assets/scenes/demo/<id>.html` is a complete working page to read b
     </div>
   </section>
   …
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
   <script src="scenes/stage.js"></script>
   <script src="scenes/<id>.js"></script>
   <script>Stage.smooth(); Stage.init();</script>
 </body>
 ```
 
-- Load SplitText (`gsap@3.15.0/dist/SplitText.min.js`) only when a scene file says it needs it.
+- Load SplitText (`gsap@3.15.1/dist/SplitText.min.js`) only when a scene file says it needs it.
 - `Stage.smooth()` adds weighted wheel scrolling (Lenis at lerp 0.12). It stays off for touch and for
   reduced motion. Leave it out on a quiet page; the scenes work either way.
 - `Stage.init()` starts every `[data-scene]` on the page. A page with two scenes loads both files.

@@ -55,6 +55,14 @@ export const breaches = (value, limit) => {
   return !ok;
 };
 
+// `- layout: record|dashboard` in `## Information`: a record (the default) is laid out with the set's record blocks; a dashboard is not.
+export const LAYOUTS = ['record', 'dashboard'];
+const layoutOf = (section) => section?.match(/^\s*[-*]\s+layout:\s*(\S+?)\s*$/im)?.[1].toLowerCase() ?? null;
+export const isRecordLayout = (doc) => {
+  const section = sectionOf(doc, 'Information');
+  return section !== null && (layoutOf(section) ?? 'record') === 'record';
+};
+
 export const informationOf = (doc) => {
   const section = sectionOf(doc, 'Information');
   if (section === null) return null;
@@ -63,7 +71,7 @@ export const informationOf = (doc) => {
     const line = raw.trim();
     if (!/^[-*]\s+/.test(line)) continue;
     const body = line.replace(/^[-*]\s+/, '');
-    if (/^declared\s*·/i.test(body)) continue;
+    if (/^declared\s*·/i.test(body) || /^layout:/i.test(body)) continue;
     const d = body.match(/^decision:\s*(D\d+)\s*·\s*([^·]+?)\s*(?:·\s*who:\s*(.+))?$/i);
     if (d) { decisions.push({ id: d[1].toUpperCase(), text: d[2].trim(), who: d[3]?.trim() || null }); continue; }
     const s = body.match(/^signal:\s*([^·]+?)\s*·\s*(\w+)\s*$/i);
@@ -81,7 +89,7 @@ export const informationOf = (doc) => {
   return { decisions, fields, signals, bad };
 };
 
-// What plan.mjs asks of a product screen's card: the section, its decisions with who makes them, each decision with its glance
+// What kit plan asks of a product screen's card: the section, its decisions with who makes them, each decision with its glance
 // fields and no more than GLANCE_MAX, what can go wrong on it (signals and limits), and the `ia:` line of the gate that measures it.
 export const informationProblems = (doc, gateLines = []) => {
   if (!isProductLook(doc) || /declared\s*·[^\n]*\binformation\b/i.test(doc)) return [];
@@ -89,6 +97,8 @@ export const informationProblems = (doc, gateLines = []) => {
   const closing = '· or `declared · information · <why the screen has no decisions to serve>`';
   if (!info) return [`no \`## Information\` section (product screen, \`ref-kind: product\`): what the user decides on the screen and the fields each decision needs: ${FORM} ${closing}`];
   const out = [];
+  const layout = layoutOf(sectionOf(doc, 'Information'));
+  if (layout !== null && !LAYOUTS.includes(layout)) out.push(`## Information: layout \`${layout}\` is not one of ${LAYOUTS.join(', ')}`);
   for (const b of info.bad) out.push(`## Information: \`${b}\` is neither a decision, a signal nor a field · ${FORM}`);
   if (!info.decisions.length) out.push(`## Information has no \`decision:\` line · ${FORM}`);
   for (const d of info.decisions) if (!d.who) out.push(`## Information ${d.id}: no \`who:\` (the role that makes the decision; its fields are read in that role's words)`);
@@ -112,6 +122,6 @@ export const informationProblems = (doc, gateLines = []) => {
     if (!glance.length) out.push(`## Information ${d.id}: no \`glance\` field · the values ${d.who ?? 'the user'} decides from, seen without interaction`);
     if (glance.length > GLANCE_MAX) out.push(`## Information ${d.id}: ${glance.length} \`glance\` fields (max ${GLANCE_MAX}) · a decision read from more values is not read at a glance: move the rest to \`detail\``);
   }
-  if (!gateLines.some((l) => /^ia\s*:/i.test(l))) out.push('no `ia:` line in ## Gate (product screen) · add `ia: node .claude/tools/ia-check.mjs specs/<card>` (profile web)');
+  if (!gateLines.some((l) => /^ia\s*:/i.test(l))) out.push('no `ia:` line in ## Gate (product screen) · add `ia: .claude/kit ia-check specs/<card>` (profile web)');
   return out;
 };

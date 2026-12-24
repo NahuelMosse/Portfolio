@@ -1,0 +1,3 @@
+#!/bin/sh
+# `.claude/kit X` is `kit X`: for a shell that does not have the binary on PATH.
+exec sh "$(dirname "$0")/kit.sh" "$@"

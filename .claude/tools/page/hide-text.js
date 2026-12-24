@@ -1,0 +1,1 @@
+() => { const s = document.createElement('style'); s.id = '__kit-hide-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}'; document.head.append(s); }

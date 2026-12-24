@@ -192,7 +192,9 @@ export class Page {
   async goto(url, { timeoutMs = 25000, settleMs = 1500 } = {}) {
     let off;
     const loaded = new Promise((resolve) => { off = this.browser.on(this.sessionId, 'Page.loadEventFired', () => resolve('load')); });
-    const nav = await this.send('Page.navigate', { url }, timeoutMs).catch((e) => ({ errorText: e.message }));
+    // Page.navigate answers once the renderer commits; on a loaded machine starting it alone took over 25 s, so the command
+    // gets at least a minute while the wait for the load event keeps `timeoutMs`.
+    const nav = await this.send('Page.navigate', { url }, Math.max(timeoutMs, 60000)).catch((e) => ({ errorText: e.message }));
     if (nav.errorText && !/ERR_ABORTED/.test(nav.errorText)) { off(); throw new Error('navigate: ' + nav.errorText); }
     const how = await Promise.race([loaded, sleep(timeoutMs).then(() => 'timeout')]);
     off();

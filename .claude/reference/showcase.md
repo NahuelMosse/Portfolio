@@ -130,6 +130,10 @@ A landing proves a product by showing it at work: a window of the app, a feature
 does the task. That fragment is a faux UI built in the page's code, and it is read at reading size, so
 it is judged as a product screen, not as decoration.
 
+A window that plays the app step by step is built with the vendored skill `html-demo` (Meng To, MIT): every frame is
+drawn from one clock, so it stays sharp, jumps to a step and has a complete end frame for reduced motion. It shows
+screens the product really has; a product that has none yet gets no window. The rules below judge its frames.
+
 1. **Start from a gold and prove the still.** The gold is the `ref/` capture closest to what the fragment
    shows: the product's own UI, or its category's in `design-refs.md`. Build the opening and the payoff
    as stills first. Put each one beside the gold at the size it is shown, at 390 and 1440, and say the one
@@ -184,7 +188,7 @@ The report says which frames were looked at, and what no frame covered.
 
 ## What does not change in a showcase
 
-- Only `transform`, `opacity` and `filter` animate; never layout properties.
+- Animation as `reference/performance.md` says, plus `filter`.
 - **Reduced motion**: backgrounds still, text without the staggered entrance, figures at their
   value, no parallax; the content and the light on hover stay.
 - **Slow hardware**: `motion-audit --cpu 4` with no long frames while scrolling; heavy backgrounds

@@ -1,0 +1,8 @@
+{
+  "en": ["the", "and", "of", "to", "is", "that", "with", "for", "when", "not", "it", "are", "its", "from", "but", "as", "be", "once", "after", "before", "without", "this", "have", "has", "was", "will", "can", "should", "which", "only", "into", "then", "than", "also", "by", "on", "or", "an", "so", "your", "you", "we", "all", "one", "each", "any", "if", "does", "do", "add", "adds", "fix", "fixes", "update", "updates"],
+  "es": ["el", "la", "los", "las", "del", "que", "una", "por", "para", "con", "sin", "cuando", "pero", "como", "está", "son", "hay", "porque", "también", "sólo", "solo", "después", "antes", "se", "lo", "al", "y", "es", "un", "agrega", "agregar", "arregla", "corrige", "cambia", "esta", "este", "cada", "todo", "todos", "más"],
+  "pt": ["um", "uma", "não", "com", "em", "os", "as", "dos", "das", "para", "por", "que", "mas", "como", "está", "são", "também", "você", "isso", "então", "ainda", "foi", "tem", "ao", "quando", "pelo", "pela", "adiciona", "corrige"],
+  "fr": ["le", "la", "les", "des", "du", "une", "est", "sont", "dans", "pour", "avec", "sans", "quand", "mais", "comme", "aussi", "cette", "ces", "pas", "qui", "que", "sur", "ce", "au", "aux", "et", "ajoute", "corrige"],
+  "de": ["der", "die", "das", "und", "ist", "nicht", "mit", "für", "wenn", "aber", "wie", "auch", "ein", "eine", "dem", "den", "von", "zu", "auf", "bei", "nach", "oder", "wird", "werden", "sind", "wir", "fügt"],
+  "it": ["il", "lo", "gli", "della", "dei", "delle", "è", "sono", "nel", "con", "per", "quando", "ma", "come", "anche", "questo", "questa", "non", "una", "che", "di", "le", "un", "aggiunge", "corregge"]
+}

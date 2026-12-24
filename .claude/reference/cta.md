@@ -8,7 +8,7 @@ happens after the tap. Evidence: findability and size are measured studies; the 
 
 - **Isolated by position or by treatment** (`*`: 2 of 23 winners have a treatment no other control shares; the rest stand out by position, type or an accent pill): a place of its own, or no other control with the same fill, radius and border; a fill is at least 3:1 against its surroundings.
 - **In the first viewport at 390** (844 tall); on a landing or sales page, repeated after each objection, at most every 3 screens. A phone thumb reaches it; the lower half is a recommendation, never a failure. A product screen follows `modern-interface.md`.
-- **Size:** at least 48 px tall at 390 (56 desirable), 44 px is the floor of any touch target.
+- **Size:** at least 48 px tall at 390 (56 desirable), 44 px is the floor of any touch target (`reference/accessibility.md`).
 - **Label with a verb:** verb plus object («Book a demo», «Order the box»). Never «Ver más» or «Click here». Data on the button (a price, a choice) only where the choice is there; it is never required: 0 of 23 winners carry a datum.
 
 ## The gesture after the tap (taste, no conversion study)
