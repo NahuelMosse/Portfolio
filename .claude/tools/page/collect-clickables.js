@@ -19,7 +19,7 @@
     }
     return false;
   };
-  const label = (el) => {
+  const label = window.__dcLabel = (el) => {
     const path = [];
     for (let e = el; e && e !== document.body && path.length < 3; e = e.parentElement) {
       path.unshift(`${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.classList.length ? `.${[...e.classList].slice(0, 2).join('.')}` : ''}`);
@@ -30,13 +30,17 @@
   for (const el of document.body.querySelectorAll('*')) {
     if (getComputedStyle(el).cursor === 'pointer' && el.parentElement && getComputedStyle(el.parentElement).cursor !== 'pointer') set.add(el);
   }
+  // What a person chooses or opens natively: clicked to see what moves, never judged dead. Last, so the limit of the sweep cuts these first.
+  const pointed = new Set(set);
+  for (const el of document.querySelectorAll('input[type=radio], summary, [role=tab], [role=radio]')) if (el.getBoundingClientRect().width >= 8) set.add(el);
   const out = [];
   let i = 0;
   for (const el of set) {
     if (!shown(el) || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[inert]') || unreachable(el)) continue;
     const item = { i, selector: label(el), native: el.matches('a[href], button, [role=button], [onclick]'), verdict: 'click', reason: '' };
+    if (el.matches('input[type=radio], summary') || !pointed.has(el)) item.verdict = 'choose';
     // A form control the browser opens or edits by itself (a select's list, a date picker) moves nothing in a headless DOM.
-    if (el.matches('select, input:not([type=button], [type=submit], [type=reset], [type=image]), textarea, option, summary')) item.verdict = 'ok';
+    else if (el.matches('select, input:not([type=button], [type=submit], [type=reset], [type=image]), textarea, option')) item.verdict = 'ok';
     else if (el.tagName === 'A' && el.hasAttribute('href')) {
       const href = el.getAttribute('href').trim();
       const id = href.slice(1);

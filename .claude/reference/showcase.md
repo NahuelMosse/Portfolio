@@ -192,7 +192,9 @@ The report says which frames were looked at, and what no frame covered.
 - **Reduced motion**: backgrounds still, text without the staggered entrance, figures at their
   value, no parallax; the content and the light on hover stay.
 - **Slow hardware**: `motion-audit --cpu 4` with no long frames while scrolling; heavy backgrounds
-  lower their density or stop off screen.
+  lower their density or stop off screen. Measure the scroll twice in the same browser: the first pass also compiles
+  shaders and decodes images. A sequence of photographs is decoded before its scene arrives (`createImageBitmap`), and
+  only the neighbouring scenes stay in memory.
 - Content readable from the first frame and every control reachable by keyboard.
 
 ## How it is judged

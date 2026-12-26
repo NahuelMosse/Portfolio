@@ -26,7 +26,7 @@
 - **Three states: passed · failed · could not run.** Not run is never "passed" (a mostly red suite is `could not run`); a check that stops you stays on; an uncorrected finding stops the close.
 - **Nothing waits for a person,** except that mock. Their call goes in `## Needs a person` (`.claude/AUTONOMY.md`).
 - **A kit defect is filed when met, unasked** (a wrong refusal, a crash, a workaround): `.claude/kit kit-issue "<title>" --body "…" --label bug|enhancement --card specs/<card>`. An unfixed product defect: `gh issue create`, named in the PR.
-- **Grade** (`poc`, `mvp`, `production`): how much of the bar the repo asks (`kit kit status`). `poc` is a facade: cap, Specs and Look, mock data, one capture round, close ends at the push. `mvp` is the first real use: specs, tests first, the card's own tests, types, lint, the frozen-test guard and K12; mutation, HTTP attacks, the plan judge and the design critic wait for `production`; dead-click, axe, `layers`, `dead-code`, `slow-code`, `boundaries`, `code-language`, `overflow` and `motion` are `info` (reported, never blocking); `public` blocks. **Modules** add lenses and gate lines, not steps; a **profile** brings its instruments.
+- **Grade** (`poc`, `mvp`, `production`): how much of the bar the repo asks (`kit status`). `poc` is a facade: cap, Specs and Look, mock data, one capture round, close ends at the push. `mvp` is the first real use: specs, tests first, the card's own tests, types, lint, the frozen-test guard and K12; mutation, HTTP attacks, the plan judge and the design critic wait for `production`; dead-click, axe, `layers`, `dead-code`, `slow-code`, `boundaries`, `code-language`, `overflow` and `motion` are `info` (reported, never blocking); `public` blocks. **Modules** add lenses and gate lines, not steps; a **profile** brings its instruments.
 
 ## Cost rules
 
@@ -56,7 +56,7 @@ Hooks block, even when they fail (the list: `CLAUDE.md`); production code is wri
 
 ## Where the scenario tests live
 
-`kit kit e2e <path>` sets `$E2E`; `kit kit rule-paths <rule> <globs>`, a rule's `paths:`.
+`kit e2e <path>` sets `$E2E`; `kit rule-paths <rule> <globs>`, a rule's `paths:`.
 ```
 E2E=e2e        # this repo's path
 ```

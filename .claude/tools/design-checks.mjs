@@ -56,10 +56,14 @@ const endBaseline = pageFn('end-click-baseline');
 
 const readEffect = pageFn('read-click-effect');
 
+const trackControls = pageFn('track-controls');
+
+const movedControl = pageFn('moved-control');
+
 // Browser step: taps (touch) or clicks every control and waits up to SWEEP_WAIT_MS for an effect: a new URL, a DOM mutation
-// the page does not make by itself (measured in a baseline window before the click), a clipboard write, a custom property, a new animation, focus on another element, a scroll, a dialog or a popup, or a change in the control's own attributes or text. A control with no effect yet while a request is pending is judged only after the requests end (at most SWEEP_SETTLE_MS). After each click it waits for the page's fetch and xhr requests to end and closes an open `role=dialog`, so the next click lands on the page and not on a sheet. Returns { checked, dead: [{ selector, width, reason, capture }] }.
+// the page does not make by itself (measured in a baseline window before the click), a clipboard write, a custom property, a new animation, focus on another element, a scroll, a dialog or a popup, or a change in the control's own attributes or text. A control with no effect yet while a request is pending is judged only after the requests end (at most SWEEP_SETTLE_MS). After each click it waits for the page's fetch and xhr requests to end and closes an open `role=dialog`, so the next click lands on the page and not on a sheet. Before that close it asks whether the click moved the control or one around it (`page/track-controls.js`, `page/moved-control.js`). Returns { checked, dead: [{ selector, width, reason, capture }], moved: [{ selector, dx, dy, click, width }] }.
 export const sweepDeadClicks = async (ctx, page, url, { width, touch, dir }) => {
-  const dead = [];
+  const dead = []; const moved = [];
   let dialogs = 0; let popups = 0;
   page.on('dialog', (d) => { dialogs++; d.dismiss().catch(() => {}); });
   ctx.on('page', (p) => { if (p !== page) { popups++; p.close().catch(() => {}); } });
@@ -86,8 +90,8 @@ export const sweepDeadClicks = async (ctx, page, url, { width, touch, dir }) => 
   // What a click leaves behind: a modal sheet over the next control and a server action still answering. The next click waits for
   // the requests to end (at most SWEEP_SETTLE_MS) and a `role=dialog` is closed, with Escape and then its own close button.
   const dialogOpen = () => page.evaluate(pageFn('dialog-open')).catch(() => false);
+  const requestsEnd = async () => { for (let t = 0; t < SWEEP_SETTLE_MS && open.size > 0; t += 50) await page.waitForTimeout(50); };
   const settle = async () => {
-    for (let t = 0; t < SWEEP_SETTLE_MS && open.size > 0; t += 50) await page.waitForTimeout(50);
     if (!(await dialogOpen())) return;
     await page.keyboard.press('Escape').catch(() => {});
     await page.waitForTimeout(250);
@@ -107,8 +111,10 @@ export const sweepDeadClicks = async (ctx, page, url, { width, touch, dir }) => 
     const { x, y } = center;
     if (!touch) { await page.mouse.move(x, y); await page.waitForTimeout(250); }
     const before = await page.evaluate(startProbe, item.i);
+    await page.evaluate(trackControls, [item.i, false]);
     await page.waitForTimeout(SWEEP_BASELINE_MS);
     await page.evaluate(endBaseline);
+    await page.evaluate(trackControls, [item.i, true]);
     const d0 = dialogs; const p0 = popups;
     if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
     let effect = false;
@@ -118,11 +124,15 @@ export const sweepDeadClicks = async (ctx, page, url, { width, touch, dir }) => 
       effect = await page.evaluate(readEffect, item.i).catch(() => true);
     }
     if (!effect && open.size > 0) {
-      for (let t = 0; t < SWEEP_SETTLE_MS && open.size > 0; t += 50) await page.waitForTimeout(50);
+      await requestsEnd();
       await page.waitForTimeout(100);
       effect = dialogs > d0 || popups > p0 || page.url() !== before.href || await page.evaluate(readEffect, item.i).catch(() => true);
     }
-    if (!effect) dead.push({ selector: item.selector, width, reason: item.native ? 'no effect within 1 s' : 'pointer without handler', capture: await capture(item) });
+    if (!effect && item.verdict !== 'choose') dead.push({ selector: item.selector, width, reason: item.native ? 'no effect within 1 s' : 'pointer without handler', capture: await capture(item) });
+    await requestsEnd();
+    // A dialog over the page is another place to look at. A page the click took away has nothing to compare.
+    const shift = await dialogOpen() ? null : await page.evaluate(movedControl, item.i).catch(() => null);
+    if (shift) moved.push({ ...shift, click: item.selector, width });
     await settle();
     if (page.url().split('#')[0] !== before.href.split('#')[0]) {
       await page.goto(url, { waitUntil: 'load', timeout: 15000 }).catch(() => {});
@@ -130,7 +140,7 @@ export const sweepDeadClicks = async (ctx, page, url, { width, touch, dir }) => 
       list = await page.evaluate(collectClickables);
     }
   }
-  return { checked, dead };
+  return { checked, dead, moved };
 };
 
 export const measureFrame = pageFn('measure-frame');
@@ -357,6 +367,7 @@ export const pixelSpread = pageFn('pixel-spread');
 // Browser step: the text of the current viewport with the pixels painted under it. The text is made transparent for one screenshot, so what
 // is measured is the surface (image, video, gradient, a pinned layer) and not a color guessed from the ancestors.
 export const paintedTexts = async (page) => {
+  await page.evaluate(pageFn('settle-animations'));
   const { boxes } = await page.evaluate(collectTextBoxes);
   const live = boxes.filter((b) => b.chars >= 2 && b.alpha >= 0.05);
   if (!live.length) return [];
@@ -620,6 +631,7 @@ export const designRows = ({ sweep, frames, width, images, palette, fonts, brand
   const row = (rule, value, range, pass, detail = []) => ({ rule, value, range, pass, detail });
   const out = [];
   if (sweep) out.push(row('dead clicks', sweep.dead.length, '0', sweep.dead.length === 0, sweep.dead.map((d) => `${d.selector} · ${d.reason} · ${d.width} px · ${d.capture}`)));
+  if (sweep?.moved) out.push(row('controls that move under a click', sweep.moved.length, '0', sweep.moved.length === 0, sweep.moved.map((m) => `${m.selector} · dx ${m.dx}, dy ${m.dy} px · ${m.selector === m.click ? 'by its own click' : `by the click on ${m.click}`} · ${m.width} px`)));
   if (frames?.length && !look && !deck) {
     const bad = frames.filter((f) => f.flags.length >= 2);
     out.push(row('frames with 2+ flags', bad.length, '0', bad.length === 0, bad.map((f) => `frame ${f.frame}: ${f.flags.join('; ')}`)));

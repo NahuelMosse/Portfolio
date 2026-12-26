@@ -25,6 +25,7 @@ repo with its own design system uses it: where this rule names a font, token or 
 
 ## Motion: every control answers
 - Hover, press, focus-visible and success each have their own response, on every button, link, field, row and switch.
+- A control stays where it was when what it changes changes, so the next click lands without aiming again. Reserve the size of the longest content (the panels in one grid cell, the idle ones `visibility: hidden`), keep the controls outside the block that varies, give a label or price that changes `tabular-nums` and a fixed width, and keep the button's size while it loads. A disclosure pushes what is under it, never its own trigger. It moves only when the person drags, scrolls or reorders it, or leaves the screen.
 - Two or three easings with their duration, defined once: `out` 200 to 300 ms, `pop` or spring 400 to 500 ms, `inout` for large moves. No curve invented per component.
 - Micro responses 120 to 180 ms; section entries 600 ms at most; nothing over 800 ms unless the card names a scene.
 - Animate `transform`, `opacity` and color only (`reference/performance.md`).

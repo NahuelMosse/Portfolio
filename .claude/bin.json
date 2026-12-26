@@ -1,12 +1,12 @@
 {
-  "binver": "1bc6af396b3f",
+  "binver": "0b8eefff80a6",
   "repo": "NahuelMosse/dev-kit",
   "assets": {
-    "linux-x64": "967be30f24d5aee760b2fc4ff0923247ff2c4eb60c9cb12c853ad56b78be7635",
-    "linux-arm64": "5d9fa00c907694b06998bc3ad7f4955a43be160497e9c5de2424a2e67bd06da4",
-    "darwin-x64": "3f2b417320f328ad24d3340b34eed37ec9ba273c0ccdeed80002bc666128b027",
-    "darwin-arm64": "3a46e90c73fd0479d94bf9ce728dbfc7e9b2570aa786c15c62b6ab4ad4a5e8d4",
-    "windows-x64": "88aff9b4abb8d5b8a771a1e239aebd5d99352ec314d93b0260a0c8d2959f8aa0",
-    "windows-arm64": "adc3df445d3f9a941f2b65b2fb78c2627ba0a4b7046ce0d52db5b20b18bbc944"
+    "linux-x64": "eabc690fa0620bbc3547fdda28d7a70e275c9535583ae9b7878dfb063ff2b9cc",
+    "linux-arm64": "adbb13bab361ddebfb4db55855fcde0003a46e5de1c6cd7daddf4441a5f8b66d",
+    "darwin-x64": "a3c89ee831a354224362b30c383f517ca0b4cdd404cd1f0a7320ee03dd15ef74",
+    "darwin-arm64": "531896a57ea04e4d046f50fd03a5764def4f17e46d7cabf67af830504c51117e",
+    "windows-x64": "bd820410ecd6d0529a77fb59231e02f1e52f7d58bb195388d82981013268b413",
+    "windows-arm64": "fac132a604b9822d6644804805f0103cb6d6ceab59f62e30d83cd6437ffb4a49"
   }
 }
