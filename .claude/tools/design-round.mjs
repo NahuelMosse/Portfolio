@@ -26,10 +26,11 @@
 // thumbnail) per width from the `*.png`, `*.jpg` of the folder (the width is the `-<width>-<nn>` of the file name), so a reference is looked at in
 // one image Read per width, not one per capture. Output `<out>/sheet-<width>[-<k>].jpg` (default out: the folder); 24 thumbnails at most per sheet.
 // `design-round.mjs --ref <url> --name <genre>-<site> --out specs/<card>/ref` captures a reference site in one call, in the layout the
-// gate's `ref` check reads: at 1440x900 and 390x844, 9 frames scrolling down (`<name>-<width>-01..09.png`) and the first inner page the site
+// gate's `ref` check reads: at 1440x900 and 390x844, 9 frames from the cover to the footer (`<name>-<width>-01..09.png`) and the first inner page the site
 // links (`-10`), `captures.json` merged, the contact sheets, and the site's motion (`motion-audit.mjs --measure --frames --scroll-story`)
-// in `motion-<name>.json`, copied to `motion.json` for the first reference. A bot wall is retried once with a fresh context and a longer
-// wait; a second one exits 2. About 2 min per site.
+// in `motion-<name>.json`, copied to `motion.json` for the first reference. A loader or an age gate is passed
+// first (up to 15 s, until a wheel moves the page). A bot wall is retried once with a fresh context and a longer wait; a second one exits 2.
+// About 2 min per site.
 // One whole capture round of a screen in a single call, so the designer spends its turns looking and fixing, not taking captures.
 // Per width it writes viewport captures, never a full page: the load at 0, 600 and 2000 ms; one per visible `section` or
 // `[data-section]`, scrolled to the top of the viewport; and, with --steps, the ones of a probe steps file (`kit help judge`
@@ -50,7 +51,7 @@
 // hamburger); from 840 up, no hamburger; from 1200, clicks of 24 px or more and buttons that do not all measure 48 or more.
 // Per width it also writes: the composition of each viewport frame (focal share, competing elements, alignment axes, elements, empty
 // share, flagged against the ranges of `design-checks.mjs`, a table per width); at 390 touch and from 1200 a dead-click sweep (every
-// link, button and pointer element is activated; no effect within 1 s, `href="#"` and an anchor to a missing id fail; captures in
+// link, button and pointer element is activated; no effect within 1 s, `href="#"` and an anchor to a missing id fail, and so does a click that moves a control; captures in
 // `<dir>/<width>/dead-clicks/`; after each click it waits for the page's requests and closes an open dialog; a control the person verified
 // by hand is declared in the card's `## Gate` as `dead-click-ok: <selector> · <why>`, read from `<dir>/../../card.md`: a dead control whose
 // selector contains it moves to `sweep.accepted` with its why, and no longer fails); at DPR 2 the image checks (file width against shown width x 2, pasted boxes, repeated images, the LCP
@@ -315,6 +316,10 @@ const REF_SCROLLS = 9;
 const REF_SETTLE_MS = 3000;
 const REF_RETRY_SETTLE_MS = 8000;
 const REF_GOTO_MS = 45000;
+const REF_WHEEL = 600;
+// A site of level often opens on a loader or an age gate that takes no scroll: how long it is given to let the page move.
+const REF_ENTER_MS = 15000;
+const REF_GATES = ['Yes', 'Enter', 'Enter site', 'I am over 18', 'Enter without sound', 'Without sound', 'Decline'];
 const REF_NAME = /^[a-z0-9]+(-[a-z0-9]+)+$/;
 const pad = (n) => String(n).padStart(2, '0');
 const innerLink = pageFn('inner-link');
@@ -325,10 +330,44 @@ const openRef = async (browser, url, viewport, settle) => {
   await page.waitForTimeout(settle);
   return { context, page, response, wall: response ? await wallOf(page, response, url) : 'no response' };
 };
+// Goes past the loader and the gate, until a wheel moves the page; then back to the top. A page that scrolls by itself, without moving the
+// document, uses the whole time.
+const enterRef = async (page, viewport) => {
+  const end = Date.now() + REF_ENTER_MS;
+  let gate = null;
+  while (Date.now() < end) {
+    for (const label of REF_GATES) {
+      const button = page.getByText(new RegExp(`^${label}$`, 'i')).first();
+      if (await button.isVisible().catch(() => false) && await button.click({ timeout: 1500 }).then(() => true, () => false)) { gate = label; await page.waitForTimeout(1500); }
+    }
+    await page.mouse.wheel(0, viewport.height);
+    await page.waitForTimeout(600);
+    if (await page.evaluate(() => scrollY > 0).catch(() => false)) break;
+  }
+  for (let i = 0; i < 5 && await page.evaluate(() => scrollY > 0).catch(() => false); i++) { await page.mouse.wheel(0, -viewport.height * 3); await page.waitForTimeout(500); }
+  return gate;
+};
+// The frames cover the page from the cover to the footer; on a short one they advance less than a screen, so nothing is skipped.
+const stepOf = async (page, viewport) => {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight).catch(() => 0);
+  return Math.round(Math.max(viewport.height * 0.85, (height - viewport.height) / (REF_SCROLLS - 1)));
+};
+const scrollDown = async (page, step) => {
+  for (let moved = 0; moved < step; moved += REF_WHEEL) { await page.mouse.wheel(0, Math.min(REF_WHEEL, step - moved)); await page.waitForTimeout(60); }
+  await page.waitForTimeout(900);
+};
 const captureEntry = async (page, response, file) => ({
   file, status: response?.status() ?? 0, title: await page.title(),
   text: ((await page.evaluate(() => document.body?.innerText ?? '').catch(() => '')) || '').slice(0, 600),
 });
+// The gate's `ref` check counts only the captures named after the card's `ref-genre`; a lateral reference may carry another.
+export const genreWarning = (out, name) => {
+  let card = '';
+  try { card = readFileSync(join(out, '..', 'card.md'), 'utf8'); } catch { return null; }
+  const genre = card.match(/^\s*(?:[-*]\s*)?ref-genre:\s*(.+)$/im)?.[1].split(/\s+(?:\(|\u2014|\u00b7|#)/)[0].trim();
+  const slug = genre?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return slug && !name.startsWith(`${slug}-`) ? `warning: the name ${name} does not start with ${slug}- (the card's ref-genre): the gate's ref check does not count these captures` : null;
+};
 export const capture = async (argv) => {
   const args = [...argv];
   const take = (name) => { const i = args.indexOf(name); return i < 0 ? undefined : args.splice(i, 2)[1]; };
@@ -338,19 +377,20 @@ export const capture = async (argv) => {
   if (!pw) return { code: 2, message: 'could not run: Playwright not found in the repo or KIT_PLAYWRIGHT_ROOT' };
   mkdirSync(out, { recursive: true });
   const browser = trackBrowser(await pw.chromium.launch({ channel: 'chromium' }).catch(() => pw.chromium.launch()), { tool: 'design-round' });
-  const entries = []; const lines = [];
+  const entries = []; const lines = [genreWarning(out, name)].filter(Boolean);
   try {
     for (const viewport of REF_VIEWPORTS) {
       let r = await openRef(browser, url, viewport, REF_SETTLE_MS);
       if (r.wall) { await r.context.close(); r = await openRef(browser, url, viewport, REF_RETRY_SETTLE_MS); }
       if (r.wall) { await r.context.close(); return { code: 2, message: `${wallMessage(url, r.wall)}; retried once with a fresh context and ${REF_RETRY_SETTLE_MS} ms` }; }
       const { page, response } = r;
+      const gate = await enterRef(page, viewport);
+      const step = await stepOf(page, viewport);
       for (let i = 1; i <= REF_SCROLLS; i++) {
         const file = `${name}-${viewport.width}-${pad(i)}.png`;
         await page.screenshot({ path: join(out, file) });
         entries.push(await captureEntry(page, response, file));
-        await page.mouse.wheel(0, Math.round(viewport.height * 0.85));
-        await page.waitForTimeout(600);
+        await scrollDown(page, step);
       }
       await page.evaluate(() => scrollTo(0, 0));
       const inner = await page.evaluate(innerLink).catch(() => null);
@@ -364,7 +404,7 @@ export const capture = async (argv) => {
         }
       }
       await r.context.close();
-      lines.push(`${viewport.width}: ${entries.filter((e) => e.file.includes(`-${viewport.width}-`)).length} captures${inner ? ` (inner page ${new URL(inner).pathname})` : ', no inner page linked'}`);
+      lines.push(`${viewport.width}: ${entries.filter((e) => e.file.includes(`-${viewport.width}-`)).length} captures${inner ? ` (inner page ${new URL(inner).pathname})` : ', no inner page linked'}${gate ? `, past «${gate}»` : ''}`);
     }
   } finally { await closeBrowser(browser); }
   const manifestFile = join(out, 'captures.json');

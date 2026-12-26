@@ -63,8 +63,8 @@ applied; that the card is still `proposed`; that a visual verdict was a model's;
 
 A failing check is never silenced: it stops the card, reported with what it lacks. Turning on a module the repo needs is not silencing. `SDD_UNATTENDED=1`, exported by whoever
 runs a card with no person deciding, enforces it: `.claude/kit off` exits 2, and `confirm-off` too above poc. A
-signal that came after a module was turned off is not the agent's to dismiss: it runs `kit kit on <module>` (the cheapest to
-undo) and records an ASM with its undo command; the extra time counts against the cap. `kit kit grade` exits 2 for `poc` and any
+signal that came after a module was turned off is not the agent's to dismiss: it runs `kit on <module>` (the cheapest to
+undo) and records an ASM with its undo command; the extra time counts against the cap. `kit grade` exits 2 for `poc` and any
 grade below the repo's, because a lighter bar is a person's decision; raising it passes.
 
 **Every repo is treated as public** (K12): no commit carries a secret, a local path or a real email, at any grade; from mvp the

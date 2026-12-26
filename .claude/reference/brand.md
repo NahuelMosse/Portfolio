@@ -17,7 +17,7 @@ Where the card gives no sheet, the repo's existing site, logo or design system i
 
 ## A business with no brand: the identity comes first
 
-When the card brings no brand, the card makes one in its first commit, as the `## Brand` block (an `ASM`, the cheapest to undo), from the thing the design line names; the gate accepts that block as the sheet, and the designer builds every section from it. The dealt palette and type are a starting point to replace, never the identity. Pages built from a dealt direction looked unthought in blind tests: nothing on them belonged to that business. The identity has four parts, each answering «why this business and no other»:
+When the card brings no brand, the card makes one in its first commit, as the `## Brand` block (an `ASM`, the cheapest to undo), from the thing the design line names; the gate accepts that block as the sheet, and the designer builds every section from it. The dealt palette and type are a starting point to replace, never the identity: where the deal and the `## Brand` block differ, the block wins. Pages built from a dealt direction looked unthought in blind tests: nothing on them belonged to that business. The identity has four parts, each answering «why this business and no other»:
 - **An owned colour** taken from the business's own thing (the crust, the tile of the room, the pack), used at full strength in large fields (a whole section, the hero, the product), not only as a button. A page of tinted greys with one small accent reads dead; a page with no colour is a decision written as such (`palette: monochrome because …`) and then stark, never grey on grey.
 - **A voice** a reader would recognise with the logo covered, written as 3 lines of the page's real copy for this audience in its dialect (Oatly is the bar: the copy is the brand). `reference/copy.md` is the floor, not the voice.
 - **A signature device** that comes back in every section and is the business's own: a piece of its object made with that object's own detail and never a bare triangle or circle (`reference/finish.md`, 1), its way of numbering, its handwriting, its unit (loaves, sessions, minutes). One device, repeated with variation, never a decoration from the genre. The strongest is an act (next section).
@@ -42,6 +42,8 @@ A logo and a palette identify one page. What carries a brand onto a bag, an apro
 - Text on any asset uses the text face of the sheet; the palette of a variant is the palette of that variant on the page, the label and the social piece.
 - Variants share layout and change at most two variables (color and motif or character).
 - A new asset is checked against the sheet before it is shown: font, palette, icon, voice.
+- A page redrawn with a new character, mark or palette takes the brand page and its files with it, in the same change.
+- Choosing a variant changes it everywhere it appears on the page, not only in the first section.
 
 ## When the product is a physical package
 
@@ -50,3 +52,5 @@ A logo and a palette identify one page. What carries a brand onto a bag, an apro
 - **A personality strategy chosen on purpose** (character, massive type, pattern system, color block, voice, collectible series) and named in the Direction; a centered small wordmark with a stock photo is the generic default.
 - **Real over code-made:** the label of a real package is composited onto a photograph of the real object when one exists; organic objects are never built from primitives (`reference/3d.md`). A generated illustration is checked at 100 % (hands, eyes, props), and carries no text except the wordmark, or one short phrase in its typeface, printed from an attached file and compared with it letter by letter.
 - **Judge generated imagery next to a real photo of the same object.**
+- **The label obeys the country it is sold in:** the mandatory seals, net content, ingredients and nutrition table of that product's rules, looked up and cited, with the size and place the rule gives.
+- **It behaves like the object:** it rests or hangs from something, a cable or a strap arrives somewhere, and a drag turns it the way the finger goes.

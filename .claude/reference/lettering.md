@@ -31,6 +31,8 @@ An initial, however well cut, identifies nobody. The symbol is something named f
 A sketch with a scene in it is not a logo, and a logo alone is not a personality: a brand the card makes has both. Five or six drawings of the symbol's own character in the life of the business (asleep, facing a sparrow, on the rim of a cup), generated with the finished symbol attached so body, proportions and cuts stay. They go on bags, posters, empty states and social pieces, big and few, never as a pattern.
 *Check:* the sheet beside the symbol: same character, possible bodies, real contact with what it touches; the one that fails is left out.
 
+A cast (one character per flavour, plan or team) shares line, proportion and finish, and each one is told apart by its silhouette, not only its colour. Each is drawn for its smallest frame: whole inside every button and thumbnail. Redrawing the style keeps who they are: the same people, ages and roles.
+
 ## 2. When the word is a font
 
 A brand that exists, or a card with no room for lettering, keeps the font's outlines:

@@ -58,10 +58,11 @@ Each rule has its check; the `designer` runs them before the last capture round.
 **SVG generators (Haikei, no account, SVG export, commercial use per its FAQ):** only for section dividers (wave, step, peak) and organic textures in the page palette; never as a stand-in for an object (rule 1) and never with its default violet-blue gradient. The SVG goes in the repo, its color set to a palette token, and `CREDITS.md` gets a line (`haikei.app`, generator, FAQ as the license).
 
 Pexels footage (Pexels license, no credit required) is the source of real hero video: with `PEXELS_API_KEY` (a free account) through its API, otherwise from the file link of the clip's page; a link that does not answer is skipped, not guessed. Not used: Unsplash (its API terms ask for non-automated use).
+**Archives before stock.** For a real animal, place, event or trade, look first for the record someone made of it: camera traps (LILA BC), satellite series (Landsat, Sentinel), museum, library and public archives (Smithsonian Open Access, Wikimedia Commons, NASA). A sequence with its own hour and place is a story no stock picture has. The licence is read per collection. Before writing, group the files by the record's own fields (place, subject, time): consecutive files may be another animal or another site. The page says only what the record says; that two sightings are the same individual is a claim to prove or to leave out.
 
 ## Credits
 
-Every asset has a line in `specs/<card>/CREDITS.md`: file, source URL, author, license, and whether credit is required. What may ship at all (NC/ND licences, fonts from a CDN, third-party logos) is `legal.md` §2.
+Every asset has a line in `specs/<card>/CREDITS.md`, or in the `CREDITS.md` of the root: file, source URL, author, license, and whether credit is required. What may ship at all (NC/ND licences, fonts from a CDN, third-party logos) is `legal.md` §2.
 
 ## Generated stills
 

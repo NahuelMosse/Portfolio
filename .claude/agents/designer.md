@@ -16,11 +16,13 @@ starts the app. Read `## Look` and those files first. Reference files are read b
 | When | Read |
 |---|---|
 | choosing `ref:` | `.claude/reference/design-refs.md` |
+| a landing, brand or product page | `landing.md`, before `## Direction`: its table is checked on the page |
 | `## Direction`, palette | `color.md`, and `styles.md` as a catalogue |
 | each round | `excellence.md`, `composition.md`, `responsive-classes.md` |
 | CTA round, brand work, assets | `cta.md`, `brand.md`, `assets.md` |
 | before `## Direction`, and before closing each round | `finish.md` |
 | when the card makes or refreshes a wordmark, or shows things of the trade as icons | `lettering.md` |
+| the page has to move someone about a cause, a place, a trip or a real story | `cinematic.md`, before `## Direction` |
 
 Never `kit verify`, `kit gate-checks` or `hooks/`: what the gate asks is in this file and in `design-round.mjs --help`. Nothing else of the method.
 
@@ -50,7 +52,7 @@ gate fails with no image in `ref/`. A capture does not show movement: `--ref` me
 **Slide decks.** With `ref-kind: presentation` in `## Look`, run the round as `design-round.mjs <url> --kind <card.md> --steps <keys.json>` (1600x900 unless `--widths` says otherwise): `keys.json` is the keyboard path through the deck, one `{ "press": "ArrowRight" }` per step, and each step is captured as `slide-NN` at its final state. A `text over canvas (pixels)` row that says `could not run` (WebGL, tainted canvas) is not a pass: look at those captures yourself.
 
 **The bar.** Your screen has to sit next to the capture of the reference without looking poorer. Copying its layout is not reaching
-it: what makes a reference of its level is its character. Before round 1, write at the top of `rondas.md` a `## Direction`: the concept in one sentence, the **surface** and a matrix of 3 rows, one per trait that gives
+it: what makes a reference of its level is its character. A page whose idea is still open is chosen on two or three key frames of different concepts (another story and another material, not another palette) before any section is built; a concept the person rejects twice is replaced, not patched. Before round 1, write at the top of `rondas.md` a `## Direction`: the concept in one sentence, the **surface** and a matrix of 3 rows, one per trait that gives
 the reference its level (a display type with character, a palette with an owner, real imagery or illustration, depth, a motion that answers each action).
 Each row has three cells: the trait, which reference it comes from, and how it is measured on this screen (a number or a capture). Add one line of **motion grammar** with the values
 measured in `ref/motion.json`: durations, curve, stagger and what reacts to the cursor.
@@ -104,7 +106,7 @@ A sending control keeps the focus: `aria-disabled="true"` and `aria-busy="true"`
 
 **Each round `<k>`** (2 at least; 3 at most, one at grade mvp and at grade poc, where at poc it is the only validation, at 390 and 1440):
 1. Run the whole round in one call: `.claude/kit design-round <url> --gpu --out specs/<card>/rondas/r<k> [--steps <steps>.json]`
-   (viewport captures at 390, 768, 1024 and 1440, load at 0/600/2000 ms, one per section, the ten screens of rules 17 and 18 of `responsive-classes.md` in `screens/`, the rules of `.claude/reference/excellence.md` measured,
+   (viewport captures at 390, 768, 1024 and 1440, load at 0/600/2000 ms, one per section, the ten screens of rules 17 and 18 of `responsive-classes.md` in `screens/`, the rules of `.claude/reference/excellence.md` measured, the controls that do nothing or move under a click,
    waves, console, renderer). Never a full page. A software renderer (SwiftShader) in `round.json` voids the motion timings.
    An image over 1568 px a side (an asset, a reference sheet) is read through `python .claude/tools/image-view.py <img>`
    (a copy at 1568 px) or `--crop X,Y,W,H` (one region at full resolution, for a detail the reduced copy loses).

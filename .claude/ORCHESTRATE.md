@@ -15,7 +15,7 @@ A request that starts as one card and grows («and also PRJ-12») becomes orches
 1. **One worktree per card,** from the up-to-date default branch: `.claude/kit worktrees add <ID> <slug>` makes
    `../<repo>-<ID>` on `<ID>-<slug>` and links its `node_modules` to the main checkout's while package.json and the lockfile
    match, without installing. A card that adds a package runs `kit worktrees unlink <worktree>`, then
-   installs (guard-shell refuses an install through the link). A Next.js project gets a hard-linked copy (Turbopack refuses a linked node_modules) and installs when hard links fail.
+   installs (guard-shell refuses an install through the link). A Next.js project gets a hard-linked copy (Turbopack refuses a linked node_modules) and installs when hard links fail. Other workspaces install too.
    Cards that touch the same files, or one that needs another merged, run in sequence; the rest in parallel: `review-cap` says the limit and how to raise it.
    A card on an unmerged one: `kit worktrees add <ID> <slug> --base <branch>` (stored for the PR and gate); `kit worktrees integrate <base> <branches…>` merges in order, stopping on conflict. Log conflict: `kit log --merge <card>`.
 2. **One `card-runner` per card,** launched with `run_in_background`, its prompt only the card key and the absolute path of

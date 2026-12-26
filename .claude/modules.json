@@ -1,5 +1,5 @@
 {
-  "kit": "8.6.0",
+  "kit": "8.7.0",
   "stacks": {
     "node-ts": [".claude/stacks/node-ts.md"],
     "react-shadcn": [".claude/stacks/node-ts.md", ".claude/stacks/react-shadcn.md"],
@@ -17,7 +17,7 @@
       "gate": ["probe <state>:", "enter-each", "type-markup", "motion:", "overflow", "ia:"],
       "files": [
         ".claude/profiles/web.md", ".claude/agents/designer.md", ".claude/agents/design-critic.md",
-        ".claude/reference/design-refs.md", ".claude/reference/excellence.md", ".claude/reference/assets.md", ".claude/reference/3d.md", ".claude/reference/scroll-3d.md", ".claude/reference/responsive-classes.md", ".claude/reference/composition.md", ".claude/reference/cta.md", ".claude/reference/copy.md", ".claude/reference/finish.md", ".claude/reference/mock-first.md", ".claude/reference/lettering.md", ".claude/reference/codex-images.md", ".claude/reference/brand.md", ".claude/reference/styles.md", ".claude/reference/color.md",
+        ".claude/reference/design-refs.md", ".claude/reference/landing.md", ".claude/reference/excellence.md", ".claude/reference/assets.md", ".claude/reference/3d.md", ".claude/reference/scroll-3d.md", ".claude/reference/cinematic.md", ".claude/reference/responsive-classes.md", ".claude/reference/composition.md", ".claude/reference/cta.md", ".claude/reference/copy.md", ".claude/reference/finish.md", ".claude/reference/mock-first.md", ".claude/reference/lettering.md", ".claude/reference/codex-images.md", ".claude/reference/brand.md", ".claude/reference/styles.md", ".claude/reference/color.md",
         ".claude/tools/asset-audit.py", ".claude/tools/bot-wall.mjs", ".claude/tools/probe.mjs", ".claude/tools/design-round.mjs", ".claude/tools/design-checks.mjs", ".claude/tools/motion-curves.mjs", ".claude/tools/motion-audit.mjs",
         ".claude/tools/overflow.mjs", ".claude/tools/screen-set.mjs", ".claude/tools/ia-check.mjs", ".claude/tools/showreel.mjs",
         ".claude/skills/motion/**", ".claude/skills/motion-audit/**"

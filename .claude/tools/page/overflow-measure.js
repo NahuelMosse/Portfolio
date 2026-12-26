@@ -70,7 +70,7 @@
       if (el.closest('[data-overflow-ok]')) continue;
       const ellipsis = cs.textOverflow === 'ellipsis' || /-webkit-line-clamp|line-clamp/.test(el.getAttribute('style') ?? '') || cs.getPropertyValue('-webkit-line-clamp') !== 'none' && cs.getPropertyValue('-webkit-line-clamp') !== '';
       // The text before pseudo-localizing it, so the label names what the source code says.
-      const own = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())?.textContent ?? el.textContent;
+      const own = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())?.textContent ?? el.innerText ?? el.textContent;
       const label = `${name(el)} “${(el.dataset.kitText ?? own).replace(/\s+/g, ' ').trim().slice(0, 30)}”`;
       const broken = hasText(el) ? brokenWord(el) : null;
       if (broken) found.push(`${label}: “${broken}” breaks mid-word across lines (box ${Math.round(box.width)} px)`);
