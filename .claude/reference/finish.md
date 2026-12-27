@@ -74,6 +74,22 @@ an empty flat backdrop, in plain cream clothes, evenly lit, all in focus, doing 
 and grain with no repeated shape, no brand and no lettering. Then the question: would anyone ask whether it is AI? A yes changes the request (place, moment, light), not the adjectives about skin.
 The recipe, with requests that passed, is `codex-images.md`. A generated person is never presented as the client's staff, patient or customer.
 
+**A real thing drawn by code or pasted as a cutout** is judged the same way, and it fails by where it is put before it fails by how it is painted:
+- **The side a person sees.** The side that explains an object best is often one nobody sees while using it. From in front of a clothesline a peg is a narrow flat strip; its open «V» is the side view, and there it reads as a cartoon.
+- **Its real size and place.** Measure its size against its neighbour in a photograph, where it touches, how many there are and how far apart. The part that holds is small beside what it holds.
+- **It does its job in plain sight.** What holds is seen holding: cloth hangs from its pegs, sags between them and gathers at each one. Laid along the rope, the pegs are decoration.
+- **Cloth, skin, food, wood and water start from a photograph.** Simulated cloth moves well and still reads as plastic. Ask the generator for the photograph and for the same
+  frame without the object, cut the object out by their difference, and let a shader sway only that part over the empty wall, more the further it is from what holds it.
+- **A material somebody would want.** Good movement does not save plain cloth, wood or paper: said in two words («printed sheet», «blue towel»), a person recognises it and would have it at home.
+
+- **A cutout that moves keeps its cut edge hidden.** An animal, a person or a plant cropped at the bottom stands behind something, sinks into the ground or
+  fades there, with margin for the whole of its travel. Check at both ends of the movement and at 390 px, not at rest.
+- **One light for the scene.** Pictures placed together share the side the light comes from, its warmth and its contrast; the one that does not match is regraded or replaced.
+- **The same object is the same in every picture:** which way it faces, its colours, its marks, how many parts it has. A toy horse that looks left in one photograph and right in the other
+  reads as two products. The first picture goes as reference of the rest.
+
+*Check:* two or three photographs of the same thing in use, found before drawing it and put beside the capture before anyone is shown it.
+
 ## 6. A product screen that answers
 
 Restraint is about colour and ornament, never about response. Every row, chart mark, figure, filter and chip that can be opened, compared or changed

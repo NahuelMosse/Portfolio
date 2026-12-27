@@ -29,6 +29,19 @@ subject and the page still makes sense. The level comes from how each of those p
 Son Daven repeats a small text button and ERA a thin ring with the call inside, always the same one, always at hand: with this much
 character around it, the action is one clear shape, not one more decoration.
 
+## The business before the look
+
+**A page sells something.** Before the material, five lines in `## Direction`: who sells, what, to whom, from what price, and what the
+person gets when they press the button. A reader who sees only the first screen can say them back. A page with a strong concept and no
+answer to «what is this?» fails however it looks.
+
+An invented business answers the same five, with a trade that exists and prices that trade really has. The footer says it is a sample, its
+form says it sends nothing, and it carries no review, customer, award or figure that nobody gave.
+
+**The material is a character, not a costume.** It lives in the picture, the drawing and the change of section: one or two decisions carried
+to the end. Buttons, labels, prices and questions say what they do in the words of the trade. When every title is a pun on the material and
+every box wears its shape, take it out of the copy first. An object that joins or holds things is seen really holding them (`finish.md`, 5).
+
 ## The order of work
 
 1. **The material before the layout.** Write down ten things that can be seen, touched or heard in the subject (its walls, its tools, what
@@ -48,5 +61,16 @@ character around it, the action is one clear shape, not one more decoration.
 The four are a level, not a style: no bougainvillea, slats, oil paintings or signature on another brand, nor their typefaces and colours. Their
 weight is not copied either (Son Daven keeps sixteen canvases alive and answers late on a modest phone), nor their cost to a reader:
 labels of 8 px, words that appear only with scroll, or a cookie box over a title. Ours meets `finish.md` and the accessibility checks.
+
+## Scroll, controls and the shared link
+
+- **Something new per screen of scroll.** A section that stays while the person scrolls shows a new thing about every screen, and lasts
+  three screens at most on an ordinary page. Past that it reads as a page that got stuck.
+- **What can be chosen is chosen wherever it shows.** If the flavour, colour or plan changes the product in the first screen, every other
+  section that shows the product has the same control or follows the choice, and the page keeps its height when it changes.
+- **Arriving is enough to see it.** A section reached from the menu, a link with `#` or the keyboard is already there: entrances play when
+  it enters the window, never on a later scroll. *Check:* open each `#section` on a fresh load and capture it without scrolling.
+- **The shared picture is made to last.** `og:image` (1200x630) shows the first screen's picture and the name, and nothing that changes: no
+  weather, date, stock, countdown or price of the day.
 
 A page that has to move someone, or that is worth being an experience, continues in `cinematic.md`; most do not need it.

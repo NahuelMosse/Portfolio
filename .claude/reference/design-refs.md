@@ -28,8 +28,19 @@ Sites a person ranked by what a client would pay for the page. The first `ref:` 
 - **Next (USD 5k):** https://www.apple.com/airpods-pro/ · https://cornrevolution.resn.global/ · https://davidwhyte.com/experience/ (the watercolour) · https://family.co/ · https://www.headspace.com/ · https://siena.film/ · https://teenage.engineering/
 - **Experiences, only when the subject is worth one** (`cinematic.md`): https://santionispirits.com/ (USD 50k, the best page this person has seen, and the first `ref:` of any page meant as an experience; very long and built as one, so an ordinary landing does not take its form) · https://www.igloo.inc/ · https://messenger.abeto.co/ (a whole game) · https://persepolis.getty.edu/ (its 3D does not reach a photograph)
 - **Good, kept as references:** https://attio.com/ · https://www.instrument.com/ · https://koto.com/ (its opening video only; the rest of the page is average) · https://linear.app/ · https://omsom.com/ · https://www.pentagram.com/ · https://www.raycast.com/ · https://ritual.com/ · https://www.saasui.design/ · https://stripe.com/ · https://www.sweetgreen.com/ · https://wearecollins.com/
+- **For one thing only:** https://white-desert.com/ (camps in Antarctica: the place told with its own footage) · https://www.bluemarinefoundation.com/ (exploring the sea by going down into it; its graphics are not at the level) · https://posthog.com/ (a brand with a temper of its own on its page; its application is an ordinary panel)
 
 A site built on photographs looks good largely because of their quality: its layout with weaker pictures does not reach its level. What a page takes from such a reference is what holds with the pictures it really has (the type, the voice, the motion, the system); a layout that depends on studio photography needs studio-grade pictures (generated or the client's) or another layout.
+
+## Interfaces with character
+
+The bar of personality for a product screen, picked by a person who turned down sixteen SaaS panels as correct and forgettable. One of them goes as the lateral of a product `ref:`, never as its structure; `interface-character.md` says what to take.
+
+- https://poolsuite.net/ · a radio that is a 1997 computer: windows, icons, cursor and footage of one world
+- https://nightride.fm/eq · the equalizer is the control, and one bitmap face runs through chat, tabs and tables
+- https://play.date/pulp/ · an editor in the colours and pixels of the console it writes for
+- https://gentlerstories.com/gentlerstreak · a verdict in words before the figures, and a character who says it
+- https://notbor.ing/product/camera · a camera handled by dials and materials, each control with its own shape
 
 ## Form or sign-up
 

@@ -22,7 +22,7 @@ Each rule has its check; the `designer` runs them before the last capture round.
 7. **One direction of light and shadow.** The shadow of a cutout falls opposite the light of the photos; no CSS `box-shadow` on an image.
    *Check:* `box-shadow` on media is `none`; compare the shadow side against the brightest side of the nearest photo.
 8. **Cutouts without halos, or the whole photo.** Cut with any tool.
-   *Check:* look at the cutout over the page background at 200 %; no light or dark fringe on the edge.
+   *Check:* look at the cutout over the page background at 200 %; no light or dark fringe on the edge. Several cutouts on one page share its light: soft, same warmth and contrast; one lit by a flash or a low sun is replaced or corrected. The straight base where the photo ended never shows, not even while it moves with the pointer: it sits below the edge. People are shown whole, never cut by the frame of the section.
 9. **Hero video, if the hero is video: loop with no visible seam, under 2.5 MB, in MP4 and AV1, with poster and a pause control.**
     Real footage beats parallax of generated stills. Never resample by dropping or duplicating frames (keep the source rate). A short
     loop is fine when its seam is searched for (4-8 s); otherwise 8 s or more, crossfaded. A montage of 2-4 s clips cut at one rate

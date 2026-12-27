@@ -6,6 +6,15 @@ The strongest sites say something only their offer can say (a count, a duration,
 
 One line before the first headline is written: the concrete number of the offer (a count, a price, a duration, a distance: something that is checkable) and who speaks (the brand in first person, a founder, a customer by name and role, a handwritten note). The hero headline, one proof and one quote use them. A page with no number to give says so in the row (`copy: no number · the brand speaks`) instead of inventing one.
 
+## What is sold, before how it feels
+
+Write one sentence first: what the person pays for, what happens because they pay, and why it matters to them. Every headline says a part of
+that sentence. The atmosphere of the subject (the river, the night, the oven) belongs to the pictures and the sound; a line that only describes it, or
+dresses the product in the words of its world («enter where the forest breathes»), leaves the reader without knowing what they are being offered.
+
+*Check:* read only the headlines and the buttons, in order, with the pictures covered. Someone who never saw the page says what is sold, what it does and
+what to do next. Then read them aloud: a line nobody would say to a friend is forced, and it is rewritten plainer.
+
 ## Each line adds something
 
 A line earns its place with what the picture beside it cannot show, and it never explains a device or a joke: `finish.md`, section 4, with its check.

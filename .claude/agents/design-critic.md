@@ -1,6 +1,6 @@
 ---
 name: design-critic
-description: The separate critic of a screen's look. Runs after the designer, only on a card with the lens `visual` and grade `production`: once for the whole critique and once more, scoped to its own blockers, after the designer fixed them. Receives the path of card.md and the URL of the running app; looks at fresh captures without reading rondas.md or the Direction, and writes specs/<card>/critique.md. It does not fix.
+description: The separate critic of a screen's look. Runs after the designer, only on a card with the lens `visual` and grade `production`: once for the whole critique and once more, scoped to what was fixed, when the close does not pass the card on that critique. Receives the path of card.md and the URL of the running app; looks at fresh captures without reading rondas.md or the Direction, and writes specs/<card>/critique.md. It does not fix.
 tools: Read, Write, Glob, Grep, Bash
 model: opus
 effort: medium
@@ -111,7 +111,7 @@ of the same app under the same shell when there is one: a pattern the app repeat
 unless it breaks a rule of this file; a screen that departs from its siblings in shell, header, toolbar or density is a polish
 defect with both captures.
 
-**Re-check.** A prompt starting `RECHECK` is the second and last call. Do not re-run the rubric or look for new defects: run `design-round.mjs` with `--out specs/<card>/critique-recheck`, look at the blocker's capture next to the real photo it cites, and update `critique.md` with one `Write` that keeps the rest of the file as it is: the line becomes `**Blocker:** <text> · closed · <what you saw>`, or stays open with the new reason and capture. The total is recomputed by the cap only: a closed blocker lifts the cap of 6, an open one keeps it; the other scores stay.
+**Re-check.** A prompt starting `RECHECK` is the second and last call, made when the close does not pass the card on `critique.md`: a score under 7, an open blocker, or a screen changed after it. Do not re-run the rubric or hunt for new defects: run `design-round.mjs` with `--out specs/<card>/critique-recheck`, look at each blocker's capture next to the real photo it cites, at each defect the designer logged as fixed and at what changed on screen since the critique, and update `critique.md` with one `Write` that keeps the rest of the file as it is. A blocker line becomes `**Blocker:** <text> · closed · <what you saw>`, or stays open with the new reason and capture. Re-score only the rubric lines those fixes and changes belong to, each from a fresh capture, and recompute the two scores and the total from them (a closed blocker lifts the cap of 6, an open one keeps it); the other lines keep their score. A regression those captures show is written as a defect. The bar stays 7.
 
 **Report: 8 lines or fewer, 200 characters at least** (`no-pending-close`). The path of `critique.md`, the two scores, the defects and differences counted. Your last message is
 the whole report the caller reads.
