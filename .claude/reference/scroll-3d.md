@@ -25,7 +25,7 @@ Source: landonorris.com, Site of the Year 2025 (own measurement, evidence streng
 ## Pinned timelines
 
 - A pin has an explicit length in px or viewports (`end: "+=2240"`), is scrubbed by the scroll and releases before the page ends. Pins of the measured site: 900, 2240 and 900 px of 13.6k px of scroll.
-- `design-round --scrub` captures 5 frames across each pin and one after it and reports the pin lengths and their share of the scroll: keep it under half of the page, and a pin with nothing new to show for 1000 px is a wall.
+- `design-round --scrub` captures 5 frames across each pin and one after it and reports the pin lengths and their share of the scroll: keep it under half of the page, and a pin with nothing new to show for 1000 px is a wall. On an ordinary landing a pin lasts three screens at most (`landing.md`).
 - Content stays reachable: the pinned layer sits under the text, not over the links, and a keyboard user reaches the next section.
 - Lenis or any smooth scroll drives one clock (GSAP ticker); no second scroller.
 

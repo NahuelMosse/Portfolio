@@ -13,6 +13,9 @@ components that carry them are in
 `reference/ui-patterns.md`; the front-end performance budgets (initial JS per route, Web Vitals, O15), in
 the front-end section of `reference/performance.md`.
 
+This file is the floor of a product screen. What makes one remembered, when it has no design system to keep, is in
+`reference/interface-character.md`.
+
 **The idea:** a professional interface does not feel premium because it has many animations; it
 feels premium because **every state change has a designed response**. A screen can hold fifty
 micro-interactions and none look put there for its own sake —the 90 % are tiny changes of opacity,

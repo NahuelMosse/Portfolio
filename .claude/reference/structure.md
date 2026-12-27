@@ -5,6 +5,10 @@ ladder behind it. Every slice starts with its layer folders and climbs one step 
 reading the layouts of real repos (paths below); the file-count thresholds are a reading of those repos, not a published
 standard, and are signals to look, not limits.
 
+An application is a client and a server unless the card says otherwise: the browser or the phone shows and asks, the server
+decides, holds the rules and is the only one that reaches the data, and an HTTP API sits between them. A framework that ships both
+in one process keeps the same line between them.
+
 ## Backend (Node/TS; the same shape in Nest, .NET, Python)
 
 **Small: a CRUD slice.** The layers are folders from the first file; each exists when it holds something.

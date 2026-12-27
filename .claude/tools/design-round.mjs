@@ -76,7 +76,7 @@ import { closeBrowser, trackBrowser } from './browser-lock.mjs';
 import { wallOf, wallMessage } from './bot-wall.mjs';
 import { DPR, FRAME_MAX, LCP_INIT, collectFonts, collectPalette, collectTextBoxes, crossWidthRows, loadBrand, loadIntent, loadPresentation, loadProduct, measureProduct, measureTextOverCanvas, redesignRows, mergePainted, paintedTexts, PASTED_MARGIN, designRows, frameFlags, frameReports, frameTable, markVisibleAtT0, measureFrame, measureImages, measureLayout, pickCta, sampleCanvases, sheetHashOf, sweepDeadClicks, sweepsWidth, typographyOf } from './design-checks.mjs';
 import { pageFn } from './page-fn.mjs';
-import { MONITOR, SCREENS, measureScreenFit, screenRows, tallOk } from './screen-set.mjs';
+import { MONITOR, SCREENS, isPhone, measureScreenFit, screenRows, tallOk } from './screen-set.mjs';
 
 const USAGE = 'usage: node design-round.mjs <url> --out <dir> [--steps <steps.json>] [--widths 1440x900,1280x800,1024x768,768x1024,390x844] [--gpu] [--grain baked|none] [--cta <selector>] [--brand <direction.json|DESIGN.md|brand.json|card.md>] [--intent <name|card.md>] [--kind <product|card.md>] [--before <round.json>] [--scrub]';
 const LOAD_MARKS = [0, 600, 2000];
@@ -487,7 +487,7 @@ const measureScreens = async (browser, { url, out }, result, { product, declared
   const sizes = [];
   for (const key of SCREENS) {
     const [width, height] = key.split('x').map(Number);
-    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: width < 700, hasTouch: width < 700 });
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: isPhone(width, height), hasTouch: isPhone(width, height) });
     const shot = async (page, file) => { await viewportShot(page, ctx, file, 30000); result.captures.push(file); };
     try {
       const page = await ctx.newPage();
