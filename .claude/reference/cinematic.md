@@ -124,6 +124,12 @@ A video behind a title is a window. To be inside, the visitor moves forward and 
   is reported as such.
 - Measure the scroll with a graphics card and without one, more than once and against the previous version in the same run: a busy
   machine moves the numbers more than most changes do.
+- **A camera that goes in needs closer photographs.** At the deepest point count the picture's own pixels against the screen's: below one to two it reads soft. Enlarge the crop, ask the generator for
+  the same framing with the detail recovered (`ref`, nothing added or moved), settle it on the wide one by optical flow, keep the wide one's low frequencies, and lay it over with soft edges.
+  A façade that opens onto a lamp took three: the floor, the window, the lamp.
+- **The scroll is short.** A change of place takes about a third of a screen, a place holds about half, six places fit in seven screens. At .6 and .85 the person who approved the effect found the page long.
+- Look at each change of place alone, at five moments of its scroll: it goes through something of the subject (into the coloured glass of one lamp and out of the next), not through a circle,
+  a lens or a fade that any page could use. The menu stays readable and the next title waits until the picture behind it has settled.
 - Cover the logo and the name: could the page belong to someone else? Then the material is missing.
 - Cover the text: can someone who only sees the pictures say what the place is, what happened to it and what is left?
 - Read only the first three scenes: would they want it to survive? If the answer needs the figure, the story starts too late.

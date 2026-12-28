@@ -64,6 +64,7 @@ an empty flat backdrop, in plain cream clothes, evenly lit, all in focus, doing 
 - **A place, not a backdrop.** A real room or street with the two or three things people left there. The page's colour enters as something that exists (a painted wall, a vinyl
   table, an enamel tabletop, a sheet of paper that takes the shadow), at full strength.
 - **A moment, not a pose.** Somebody halfway through something, looking at it and not at the lens; a small, ordinary expression (asked for large, it comes out acted).
+- **Written from a real one.** Look at a photograph somebody took of the same act or place and describe one like it, before writing the request (`codex-images.md`).
 - **A photographer.** Where they stood, one lens and aperture, what the frame cuts off, what is out of focus. One source of light with a direction, and shadows with an edge.
 - **Bright and in colour** unless the line says otherwise: «documentary» alone returns grey, underexposed rooms.
 - **Two or three accidents, no more** (a rolled cuff, crumbs, a scuffed wall). A list of ten looks staged.

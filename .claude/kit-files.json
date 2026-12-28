@@ -69,7 +69,7 @@
   },
   ".claude/modules.json": {
     "module": "core",
-    "sha256": "53b131eccb8cc4d6a6f99a9584868efc01fccd50c14163ff3e91d05f1a1173a5"
+    "sha256": "05df2addbae758143de10676e14fcb5a661178eff167057052c62c8bf7b66c0f"
   },
   ".claude/profiles/web.md": {
     "module": "profile:web",
@@ -2437,7 +2437,7 @@
   },
   ".claude/reference/codex-images.md": {
     "module": "profile:web",
-    "sha256": "521018de94702d167e8134b19a01d4c73c2046b3abe5b38ce9b5995c03999e60"
+    "sha256": "d4e1d4b217877b5ea11002c2d5c0c46980f93c80cf4939f4e14c111a5255066d"
   },
   ".claude/reference/domain.md": {
     "module": "core",
@@ -2445,7 +2445,7 @@
   },
   ".claude/reference/finish.md": {
     "module": "profile:web",
-    "sha256": "d669f90f11ae90a9f9b2f1fe7c8f35f64049a675bd470aa394c9b4d6f54d751f"
+    "sha256": "bcb80b2f5533e949cb8bf5ddf7f2701a6c6abad976b66f6f30c2c722ed5ad7ac"
   },
   ".claude/reference/lettering.md": {
     "module": "profile:web",
@@ -2453,7 +2453,7 @@
   },
   ".claude/reference/mock-first.md": {
     "module": "profile:web",
-    "sha256": "96faa7bedc4acf766939739925220392745789a091ca5a1e3d1097baf26720f6"
+    "sha256": "6f47074758a0c991a7e0ff06b8d778cd498870dc8386242a04557a33c47e1ea5"
   },
   ".claude/reference/operations.md": {
     "module": "core",
@@ -2877,11 +2877,11 @@
   },
   ".claude/reference/cinematic.md": {
     "module": "profile:web",
-    "sha256": "d7b84c0d8730cbebfdc3af060a74f878f70584774cca299ae7558f31ec924696"
+    "sha256": "73c379339fbb9ef43d3d2da3bc080527901353647a9cca731e961a73fe8a587c"
   },
   ".claude/reference/landing.md": {
     "module": "profile:web",
-    "sha256": "328705c866a7460244677d7f03da6c2ab02645d37fae7bfa8b39d22cbb5745c4"
+    "sha256": "16bbbccfc8974114f6ef3107f112318b09ac4804602cf3c1dfb42a41b4586f7c"
   },
   ".claude/tools/page/moved-control.js": {
     "module": "core",

@@ -38,6 +38,10 @@ answer to «what is this?» fails however it looks.
 An invented business answers the same five, with a trade that exists and prices that trade really has. The footer says it is a sample, its
 form says it sends nothing, and it carries no review, customer, award or figure that nobody gave.
 
+**It sells how it looks in the buyer's life.** How a thing is made is told only when the making is what is paid for (a watch, a violin, a couture dress). At a middle price the page
+goes straight to the thing in use, at home, at the size and in the light the buyer would see. The places are cared for, somewhere the reader would like to be: worn walls, dirt and
+clutter are never «texture» on a page that sells.
+
 **The material is a character, not a costume.** It lives in the picture, the drawing and the change of section: one or two decisions carried
 to the end. Buttons, labels, prices and questions say what they do in the words of the trade. When every title is a pun on the material and
 every box wears its shape, take it out of the copy first. An object that joins or holds things is seen really holding them (`finish.md`, 5).
