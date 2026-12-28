@@ -1,5 +1,5 @@
 {
-  "kit": "8.9.0",
+  "kit": "8.10.0",
   "stack": "react-shadcn",
   "e2e": "e2e",
   "rulePaths": {
@@ -34,7 +34,7 @@
   },
   "source": {
     "path": "D:\\tmp\\dev-kit-src",
-    "commit": "64f87e5ead555a2a2154f8b1a2da7376f4f0b637"
+    "commit": "8fa963010f9480a171bc3b3ef93e4a536f21cc72"
   },
   "modules": {
     "ui": {

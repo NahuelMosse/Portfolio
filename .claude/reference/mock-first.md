@@ -21,7 +21,8 @@ in HTML and a lot once it has data, tests and routes.
   direction, the references looked at, the brand and `finish.md` apply. A redesign starts from its inventory (`modern-interface.md`,
   «Redesign»). One context that carries nothing else makes it: this one if it is fresh, else a `designer`.
 - **Fast by covering less, never by looking worse.** The main screen first, whole and working: its real flow answers to
-  clicks, at 390 and at desktop. One round of captures, then show it; the other screens follow once the direction is liked.
+  clicks, at 390 and at desktop. One round of captures, put it beside the reference, fix what is
+  poorer, then show it; the other screens follow once the direction is liked.
 - **Only what the system can build.** It uses the repo's tokens, components and names when it has them. Each datum on the
   screen exists in the system or is listed as new. The data is invented and believable, never copied from a real person.
 
